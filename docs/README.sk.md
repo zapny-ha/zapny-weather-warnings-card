@@ -28,7 +28,7 @@ Karta má tri úrovne podrobnosti – vyberiete ich voľbou `layout`:
 - Entity si nájde sama, stačí vybrať miesto (zariadenie, ktoré vytvorila integrácia).
 - Akcie pri ťuknutí, podržaní a dvojitom ťuknutí: detail entity, prechod na iný pohľad, spustenie skriptu či akcie, prepnutie entity, otvorenie URL.
 - Vizuálny editor, funguje v sekciách aj v klasickom rozložení, so svetlou aj tmavou témou.
-- Popisky v angličtine, slovenčine, češtine, poľštine a nemčine podľa jazyka Home Assistanta. Texty výstrah dodáva integrácia v jazyku, ktorý je nastavený v nej.
+- Popisky v angličtine, slovenčine, češtine, poľštine a nemčine. Predvolene sa karta riadi jazykom tvojho profilu v Home Assistante; voľbou `language` ho nastavíš pre konkrétnu kartu. Texty výstrah (jav, popis, odporúčania) dodáva integrácia – ich jazyk zmeníš v nastaveniach integrácie (Nastavenia → Zariadenia a služby → Weather Warnings → Konfigurovať).
 - Stupne 1–3 (žltá, oranžová, červená) a stupeň 4 (fialová, používa ho DWD v Nemecku).
 
 ## Požiadavky
@@ -76,6 +76,7 @@ compact: true
 | `entity` | text | — | Ľubovoľná entita miesta (ak nie je zadané `device`; aj entita pre `more-info`). |
 | `layout` | text | `standard` | `tile`, `standard` alebo `full`. |
 | `tile_layout` | text | `horizontal` | Tvar dlaždice: `horizontal`, `vertical` alebo `square`. |
+| `language` | text | jazyk profilu | Jazyk karty: `en`, `sk`, `cs`, `pl` alebo `de`. |
 | `title` | text | názov zariadenia | Nadpis karty. `""` = bez nadpisu. |
 | `show_header` | bool | `true` | Nadpis, oblasť a aktuálny stupeň. |
 | `show_days` | bool | `true` | Prehľad dnes / zajtra / pozajtra. |

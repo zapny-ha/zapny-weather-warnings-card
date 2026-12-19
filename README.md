@@ -34,7 +34,7 @@ The card has three levels of detail – choose one with `layout`:
 - Picks the entities by itself: you only choose the location (the device created by the integration).
 - Tap, hold and double tap actions: more info, navigate to another view, run a script or action, toggle an entity, open a URL.
 - Visual editor, works with sections and masonry dashboards, light and dark themes.
-- Labels in English, Slovak, Czech, Polish and German, following the language of Home Assistant. Warning texts come from the integration in the language set there.
+- Labels in English, Slovak, Czech, Polish and German. By default the card follows the language of your Home Assistant profile; set `language` to fix it for one card. Warning texts (phenomenon, description, recommendations) come from the integration – change their language in the integration options (Settings → Devices & services → Weather Warnings → Configure).
 - Levels 1–3 (yellow, orange, red) and level 4 (purple, used by DWD in Germany).
 
 ## Requirements
@@ -82,6 +82,7 @@ compact: true
 | `entity` | string | — | Any entity of the location (used when `device` is not set; also the entity for `more-info`). |
 | `layout` | string | `standard` | `tile`, `standard` or `full`. |
 | `tile_layout` | string | `horizontal` | Shape of the tile: `horizontal`, `vertical` or `square`. |
+| `language` | string | profile language | Card language: `en`, `sk`, `cs`, `pl` or `de`. |
 | `title` | string | device name | Card title. Use `""` for no title. |
 | `show_header` | boolean | `true` | Show the title, area and current level. |
 | `show_days` | boolean | `true` | Show the today / tomorrow / day after overview. |
