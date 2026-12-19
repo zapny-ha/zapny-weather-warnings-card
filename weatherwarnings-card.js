@@ -2,12 +2,15 @@
  * Weather Warnings Card – Lovelace card for the Weather Warnings integration
  * https://github.com/stanogustafik/WeatherWarnings-lovelace-card
  *
- * The card reads the entities of one Weather Warnings location (one device)
- * and shows what is in effect now, today, tomorrow and the day after,
- * including the full warning text.
+ * The card reads the entities of one Weather Warnings location (one device).
+ * Three layouts:
+ *   tile     – location name and one colored square per warning (icon = phenomenon)
+ *   standard – what is in effect now, the next warning and three days; texts expandable
+ *   full     – like standard, with the full text of every current and upcoming warning
+ * Tap, hold and double tap run standard Home Assistant actions.
  */
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const DOMAIN = "weather_warnings";
 
 const LEVEL_COLORS = {
@@ -31,6 +34,10 @@ const TEXTS = {
     device: "Location", title: "Title (optional)", show_days: "Show today, tomorrow and the day after",
     show_details: "Allow expanding the full warning text", hide_empty: "Hide the card when there are no warnings",
     compact: "Compact layout", show_header: "Show header",
+    later: "Upcoming warnings",
+    layout: "Layout", layout_tile: "Tile – name and warning icons", layout_standard: "Standard", layout_full: "Full – including warning texts",
+    tile_layout: "Tile shape", tile_horizontal: "Horizontal", tile_vertical: "Vertical", tile_square: "Square",
+    tap_action: "Tap action", hold_action: "Hold action", double_tap_action: "Double tap action",
   },
   sk: {
     now: "Platí teraz", today: "Dnes", tomorrow: "Zajtra", day_after: "Pozajtra",
@@ -42,6 +49,10 @@ const TEXTS = {
     device: "Lokalita", title: "Nadpis (nepovinné)", show_days: "Zobraziť dnes, zajtra a pozajtra",
     show_details: "Umožniť rozbalenie plného textu výstrahy", hide_empty: "Skryť kartu, keď nie sú výstrahy",
     compact: "Kompaktné zobrazenie", show_header: "Zobraziť hlavičku",
+    later: "Ďalšie výstrahy",
+    layout: "Rozloženie", layout_tile: "Dlaždica – názov a ikony výstrah", layout_standard: "Štandardné", layout_full: "Úplné – aj s textami výstrah",
+    tile_layout: "Tvar dlaždice", tile_horizontal: "Vodorovná", tile_vertical: "Zvislá", tile_square: "Štvorcová",
+    tap_action: "Akcia pri ťuknutí", hold_action: "Akcia pri podržaní", double_tap_action: "Akcia pri dvojitom ťuknutí",
   },
   cs: {
     now: "Platí nyní", today: "Dnes", tomorrow: "Zítra", day_after: "Pozítří",
@@ -53,6 +64,10 @@ const TEXTS = {
     device: "Lokalita", title: "Nadpis (nepovinné)", show_days: "Zobrazit dnes, zítra a pozítří",
     show_details: "Umožnit rozbalení plného textu výstrahy", hide_empty: "Skrýt kartu, když nejsou výstrahy",
     compact: "Kompaktní zobrazení", show_header: "Zobrazit záhlaví",
+    later: "Další výstrahy",
+    layout: "Rozložení", layout_tile: "Dlaždice – název a ikony výstrah", layout_standard: "Standardní", layout_full: "Úplné – včetně textů výstrah",
+    tile_layout: "Tvar dlaždice", tile_horizontal: "Vodorovná", tile_vertical: "Svislá", tile_square: "Čtvercová",
+    tap_action: "Akce při klepnutí", hold_action: "Akce při podržení", double_tap_action: "Akce při dvojitém klepnutí",
   },
   pl: {
     now: "Obowiązuje teraz", today: "Dziś", tomorrow: "Jutro", day_after: "Pojutrze",
@@ -64,6 +79,10 @@ const TEXTS = {
     device: "Lokalizacja", title: "Tytuł (opcjonalnie)", show_days: "Pokaż dziś, jutro i pojutrze",
     show_details: "Pozwól rozwinąć pełną treść ostrzeżenia", hide_empty: "Ukryj kartę, gdy nie ma ostrzeżeń",
     compact: "Widok kompaktowy", show_header: "Pokaż nagłówek",
+    later: "Kolejne ostrzeżenia",
+    layout: "Układ", layout_tile: "Kafelek – nazwa i ikony ostrzeżeń", layout_standard: "Standardowy", layout_full: "Pełny – z treścią ostrzeżeń",
+    tile_layout: "Kształt kafelka", tile_horizontal: "Poziomy", tile_vertical: "Pionowy", tile_square: "Kwadratowy",
+    tap_action: "Akcja po dotknięciu", hold_action: "Akcja po przytrzymaniu", double_tap_action: "Akcja po dwukrotnym dotknięciu",
   },
   de: {
     now: "Aktuell gültig", today: "Heute", tomorrow: "Morgen", day_after: "Übermorgen",
@@ -75,6 +94,10 @@ const TEXTS = {
     device: "Ort", title: "Titel (optional)", show_days: "Heute, morgen und übermorgen anzeigen",
     show_details: "Vollständigen Warntext aufklappbar machen", hide_empty: "Karte ohne Warnungen ausblenden",
     compact: "Kompakte Ansicht", show_header: "Kopfzeile anzeigen",
+    later: "Weitere Warnungen",
+    layout: "Darstellung", layout_tile: "Kachel – Name und Warnsymbole", layout_standard: "Standard", layout_full: "Vollständig – mit Warntexten",
+    tile_layout: "Kachelform", tile_horizontal: "Horizontal", tile_vertical: "Vertikal", tile_square: "Quadratisch",
+    tap_action: "Aktion beim Tippen", hold_action: "Aktion beim Halten", double_tap_action: "Aktion beim Doppeltippen",
   },
 };
 
@@ -159,6 +182,25 @@ function deviceForEntity(hass, entityId) {
   return hass?.entities?.[entityId]?.device_id;
 }
 
+const LAYOUTS = ["tile", "standard", "full"];
+const TILE_LAYOUTS = ["horizontal", "vertical", "square"];
+const HOLD_MS = 500;
+const DOUBLE_TAP_MS = 250;
+
+function hasAction(config) {
+  return Boolean(config && config.action && config.action !== "none");
+}
+
+/** One entry per phenomenon (highest level wins), most severe first. */
+function byPhenomenon(warnings) {
+  const map = new Map();
+  for (const w of warnings) {
+    const key = w.phenomenon_id || w.phenomenon;
+    if (!map.has(key) || map.get(key).level < w.level) map.set(key, w);
+  }
+  return [...map.values()].sort((a, b) => b.level - a.level);
+}
+
 class WeatherWarningsCard extends HTMLElement {
   static getConfigElement() {
     return document.createElement("weather-warnings-card-editor");
@@ -173,11 +215,20 @@ class WeatherWarningsCard extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._open = new Set(); // expanded warnings (keys), kept between renders
+    this._bindGestures();
   }
 
   setConfig(config) {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
+    if (config.layout && !LAYOUTS.includes(config.layout)) {
+      throw new Error(`layout must be one of: ${LAYOUTS.join(", ")}`);
+    }
+    if (config.tile_layout && !TILE_LAYOUTS.includes(config.tile_layout)) {
+      throw new Error(`tile_layout must be one of: ${TILE_LAYOUTS.join(", ")}`);
+    }
     this._config = {
+      layout: "standard",
+      tile_layout: "horizontal",
       show_header: true,
       show_days: true,
       show_details: true,
@@ -195,11 +246,87 @@ class WeatherWarningsCard extends HTMLElement {
   }
 
   getCardSize() {
+    if (this._config?.layout === "tile") return this._config.tile_layout === "horizontal" ? 1 : 2;
+    if (this._config?.layout === "full") return 8;
     return this._config?.compact ? 2 : 4;
   }
 
   getGridOptions() {
+    if (this._config?.layout === "tile") {
+      return this._config.tile_layout === "horizontal"
+        ? { columns: 6, min_columns: 3, rows: 1, min_rows: 1 }
+        : { columns: 3, min_columns: 2, rows: 2, min_rows: 2 };
+    }
     return { columns: 12, min_columns: 6, rows: "auto" };
+  }
+
+  // --- actions ----------------------------------------------------------------
+
+  /** Action config for tap / hold / double_tap, with the layout's default for tap. */
+  _actionConfig(kind) {
+    const config = this._config?.[`${kind}_action`];
+    if (config) return config;
+    if (kind === "tap") return { action: this._config?.layout === "tile" ? "more-info" : "none" };
+    return { action: "none" };
+  }
+
+  _anyAction() {
+    return ["tap", "hold", "double_tap"].some((kind) => hasAction(this._actionConfig(kind)));
+  }
+
+  /** Clicks on a warning (to expand it) or inside its text do not run the card action. */
+  _ownClick(ev) {
+    return ev.composedPath().some((el) => el.tagName === "SUMMARY" || el.classList?.contains("details") || el.tagName === "A");
+  }
+
+  _runAction(kind) {
+    const entities = this._entities();
+    const config = {
+      entity: this._config.entity || entities?.level_current,
+      tap_action: this._actionConfig("tap"),
+      hold_action: this._actionConfig("hold"),
+      double_tap_action: this._actionConfig("double_tap"),
+    };
+    if (!hasAction(config[`${kind}_action`])) return;
+    this.dispatchEvent(new CustomEvent("hass-action", {
+      detail: { config, action: kind }, bubbles: true, composed: true,
+    }));
+  }
+
+  _bindGestures() {
+    let holdTimer, held = false, tapTimer, startX = 0, startY = 0;
+    const cancelHold = () => clearTimeout(holdTimer);
+    this.addEventListener("pointerdown", (ev) => {
+      held = false;
+      if (!this._config || ev.button > 0 || this._ownClick(ev)) return;
+      if (!hasAction(this._actionConfig("hold"))) return;
+      startX = ev.clientX; startY = ev.clientY;
+      holdTimer = setTimeout(() => { held = true; this._runAction("hold"); }, HOLD_MS);
+    });
+    this.addEventListener("pointermove", (ev) => {
+      if (Math.abs(ev.clientX - startX) > 10 || Math.abs(ev.clientY - startY) > 10) cancelHold();
+    });
+    for (const type of ["pointerup", "pointercancel", "pointerleave"]) this.addEventListener(type, cancelHold);
+    this.addEventListener("contextmenu", (ev) => {
+      if (held || hasAction(this._actionConfig("hold"))) ev.preventDefault();
+    });
+    this.addEventListener("click", (ev) => {
+      if (!this._config || this._ownClick(ev)) return;
+      if (held) { held = false; return; }
+      if (!hasAction(this._actionConfig("double_tap"))) { this._runAction("tap"); return; }
+      if (tapTimer) {
+        clearTimeout(tapTimer); tapTimer = undefined;
+        this._runAction("double_tap");
+      } else {
+        tapTimer = setTimeout(() => { tapTimer = undefined; this._runAction("tap"); }, DOUBLE_TAP_MS);
+      }
+    });
+    this.addEventListener("keydown", (ev) => {
+      if ((ev.key === "Enter" || ev.key === " ") && ev.composedPath()[0] === this._card) {
+        ev.preventDefault();
+        this._runAction("tap");
+      }
+    });
   }
 
   _entities() {
@@ -323,19 +450,57 @@ class WeatherWarningsCard extends HTMLElement {
     }
     this.style.display = "";
 
+    if (this._config.layout === "tile") {
+      this._show(this._tile(title, active, upcoming));
+      return;
+    }
+
+    const full = this._config.layout === "full";
     let body = `<div class="section-title">${escapeHtml(t(hass, "now"))}</div>`;
     if (active.length) {
-      body += `<div class="warnings">${active.map((w) => this._warning(w, this._until(w))).join("")}</div>`;
+      body += `<div class="warnings">${active.map((w) => this._warning(w, this._until(w), full)).join("")}</div>`;
     } else {
       body += `<div class="calm"><ha-icon icon="mdi:shield-check-outline"></ha-icon>${escapeHtml(t(hass, "none_now"))}</div>`;
-      if (upcoming.length) {
-        body += `<div class="section-title">${escapeHtml(t(hass, "next"))}</div>`;
-        body += `<div class="warnings">${this._warning(upcoming[0], this._period(upcoming[0]))}</div>`;
-      }
+    }
+    const later = full ? upcoming : upcoming.slice(0, active.length ? 0 : 1);
+    if (later.length) {
+      body += `<div class="section-title">${escapeHtml(t(hass, full ? "later" : "next"))}</div>`;
+      body += `<div class="warnings">${later.map((w) => this._warning(w, this._period(w), full)).join("")}</div>`;
     }
     if (this._config.show_days && days.length) body += this._days(days);
 
-    this._show(`<ha-card class="${this._config.compact ? "compact" : ""}">${header}<div class="content">${body}</div></ha-card>`);
+    const classes = [this._config.compact ? "compact" : "", full ? "full" : ""].join(" ");
+    this._show(`<ha-card class="${classes}">${header}<div class="content">${body}</div></ha-card>`);
+  }
+
+  /** Name and one square per phenomenon in effect; announced ones (next 24 h) are outlined. */
+  _tile(title, active, upcoming) {
+    const soon = Date.now() + 24 * 3600 * 1000;
+    let squares = byPhenomenon(active).map((w) => ({ w, when: this._until(w), outline: false }));
+    if (!squares.length) {
+      squares = byPhenomenon(upcoming.filter((w) => new Date(w.start).getTime() < soon))
+        .map((w) => ({ w, when: this._period(w), outline: true }));
+    }
+    const shape = this._config.tile_layout;
+    const max = shape === "vertical" ? 3 : 4;
+    let html = squares.slice(0, max).map(({ w, when, outline }) => {
+      const tip = `${w.phenomenon} – ${t(this._hass, "level", { n: w.level })}, ${when}`;
+      const style = outline
+        ? `border-color:${LEVEL_COLORS[w.level]};color:${LEVEL_COLORS[w.level]}`
+        : `${this._levelStyle(w.level)};border-color:${LEVEL_COLORS[w.level]}`;
+      return `<div class="square${outline ? " outline" : ""}" style="${style}" title="${escapeHtml(tip)}">
+        <ha-icon icon="${phenomenonIcon(w)}"></ha-icon></div>`;
+    }).join("");
+    if (squares.length > max) html += `<div class="more">+${squares.length - max}</div>`;
+    if (!squares.length) {
+      html = `<div class="square" style="${this._levelStyle(0)};border-color:${LEVEL_COLORS[0]}"
+        title="${escapeHtml(t(this._hass, "none_now"))}"><ha-icon icon="mdi:check"></ha-icon></div>`;
+    }
+    const count = Math.min(Math.max(squares.length, 1), max);
+    const squaresHtml = `<div class="squares n${count}">${html}</div>`;
+    const nameHtml = `<div class="tile-name">${escapeHtml(title)}</div>`;
+    const inner = shape === "horizontal" ? nameHtml + squaresHtml : squaresHtml + nameHtml;
+    return `<ha-card class="tile ${shape}"><div class="tile-row">${inner}</div></ha-card>`;
   }
 
   _header(title, area, current) {
@@ -357,9 +522,10 @@ class WeatherWarningsCard extends HTMLElement {
     return `background:${LEVEL_COLORS[level] || LEVEL_COLORS[0]};color:${LEVEL_TEXT[level] || "#fff"}`;
   }
 
-  _warning(warning, when) {
+  _warning(warning, when, expanded = false) {
     const key = [warning.phenomenon_id, warning.level, warning.start, warning.end].join("|");
-    const hasDetails = this._config.show_details && (warning.description || warning.instruction);
+    const hasText = Boolean(warning.description || warning.instruction);
+    const hasDetails = !expanded && this._config.show_details && hasText;
     const value = warning.value ? `${warning.value_label ? `${warning.value_label}: ` : ""}${warning.value}` : "";
     const meta = [when, value, warning.probability != null ? `${warning.probability} %` : ""]
       .filter(Boolean).map(escapeHtml).join(" · ");
@@ -374,13 +540,14 @@ class WeatherWarningsCard extends HTMLElement {
              style="${this._levelStyle(warning.level)}">${warning.level}</div>
         ${hasDetails ? `<ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>` : ""}
       </div>`;
-    if (!hasDetails) return `<div class="warning">${summary}</div>`;
+    if (!hasDetails && !(expanded && hasText)) return `<div class="warning">${summary}</div>`;
     const details = [
       warning.description ? textToHtml(warning.description) : "",
       warning.instruction
         ? `<div class="instruction-title">${escapeHtml(t(this._hass, "instruction"))}</div>${textToHtml(warning.instruction)}`
         : "",
     ].join("");
+    if (expanded) return `<div class="warning">${summary}<div class="details">${details}</div></div>`;
     const open = this._open.has(key) ? " open" : "";
     return `<details class="warning" data-key="${escapeHtml(key)}"${open}><summary>${summary}</summary><div class="details">${details}</div></details>`;
   }
@@ -416,6 +583,12 @@ class WeatherWarningsCard extends HTMLElement {
 
   _show(html) {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>${html}`;
+    this._card = this.shadowRoot.querySelector("ha-card");
+    if (this._card && this._anyAction()) {
+      this._card.classList.add("clickable");
+      this._card.tabIndex = 0;
+      this._card.setAttribute("role", "button");
+    }
     this.shadowRoot.querySelectorAll("details.warning").forEach((el) => {
       el.addEventListener("toggle", () => {
         if (el.open) this._open.add(el.dataset.key);
@@ -488,6 +661,34 @@ const STYLE = `
   .day-span { grid-column: 3; color: var(--secondary-text-color); font-size: 0.9em; }
   .dot { width: 8px; height: 8px; border-radius: 50%; }
   .day-none { color: var(--secondary-text-color); }
+  ha-card.clickable { cursor: pointer; }
+  ha-card.clickable:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
+  details.warning > summary, .details { cursor: auto; }
+  details.warning > summary { cursor: pointer; }
+  .full .details { padding-top: 0; }
+  ha-card.tile { height: 100%; box-sizing: border-box; display: flex; align-items: center; }
+  .tile-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; width: 100%; box-sizing: border-box; }
+  .tile-name { flex: 1; min-width: 0; font-weight: 500; font-size: 1.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .squares { display: flex; gap: 6px; flex: none; align-items: center; }
+  .square {
+    width: 36px; height: 36px; border-radius: 8px; box-sizing: border-box; border: 2px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .square ha-icon { --mdc-icon-size: 22px; }
+  .square.outline { background: transparent; }
+  .more { color: var(--secondary-text-color); font-size: 0.85em; font-weight: 500; }
+  .tile.vertical .tile-row, .tile.square .tile-row {
+    flex-direction: column; justify-content: center; gap: 8px; padding: 12px; height: 100%; text-align: center;
+  }
+  .tile.vertical .tile-name, .tile.square .tile-name { flex: none; width: 100%; font-size: 0.95em; }
+  .tile.square { aspect-ratio: 1 / 1; height: auto; width: 100%; }
+  .tile.square .squares { flex-wrap: wrap; justify-content: center; max-width: 100px; }
+  .tile.square .squares.n1 .square { width: 64px; height: 64px; border-radius: 14px; }
+  .tile.square .squares.n1 .square ha-icon { --mdc-icon-size: 40px; }
+  .tile.square .squares.n2 .square { width: 46px; height: 46px; border-radius: 10px; }
+  .tile.square .squares.n2 .square ha-icon { --mdc-icon-size: 28px; }
+  .tile.vertical .squares.n1 .square { width: 44px; height: 44px; border-radius: 10px; }
+  .tile.vertical .squares.n1 .square ha-icon { --mdc-icon-size: 28px; }
   .compact .header { padding: 8px 12px; }
   .compact .content { padding: 0 12px 12px; }
   .compact .details { padding-left: 12px; }
@@ -508,15 +709,31 @@ class WeatherWarningsCardEditor extends HTMLElement {
   }
 
   _schema() {
-    return [
+    const layout = this._config.layout || "standard";
+    const options = LAYOUTS.map((value) => ({ value, label: t(this._hass, `layout_${value}`) }));
+    const schema = [
       { name: "device", required: true, selector: { device: { integration: DOMAIN } } },
+      { name: "layout", selector: { select: { mode: "dropdown", options } } },
       { name: "title", selector: { text: {} } },
-      { name: "show_header", selector: { boolean: {} } },
-      { name: "show_days", selector: { boolean: {} } },
-      { name: "show_details", selector: { boolean: {} } },
-      { name: "compact", selector: { boolean: {} } },
-      { name: "hide_empty", selector: { boolean: {} } },
     ];
+    if (layout === "tile") {
+      const tileOptions = TILE_LAYOUTS.map((value) => ({ value, label: t(this._hass, `tile_${value}`) }));
+      schema.push({ name: "tile_layout", selector: { select: { mode: "dropdown", options: tileOptions } } });
+    } else {
+      schema.push(
+        { name: "show_header", selector: { boolean: {} } },
+        { name: "show_days", selector: { boolean: {} } },
+      );
+      if (layout === "standard") schema.push({ name: "show_details", selector: { boolean: {} } });
+      schema.push({ name: "compact", selector: { boolean: {} } });
+    }
+    schema.push(
+      { name: "hide_empty", selector: { boolean: {} } },
+      { name: "tap_action", selector: { ui_action: { default_action: layout === "tile" ? "more-info" : "none" } } },
+      { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
+      { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } },
+    );
+    return schema;
   }
 
   _render() {
@@ -535,7 +752,7 @@ class WeatherWarningsCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.schema = this._schema();
     this._form.data = {
-      show_header: true, show_days: true, show_details: true, compact: false, hide_empty: false,
+      layout: "standard", tile_layout: "horizontal", show_header: true, show_days: true, show_details: true, compact: false, hide_empty: false,
       ...this._config,
     };
   }

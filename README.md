@@ -10,12 +10,29 @@ A Lovelace card for the [Weather Warnings](https://github.com/stanogustafik/Weat
 | **Czechia, nothing active, next warning** | **Poland, compact** |
 | ![Praha](images/praha.png) | ![Toruń](images/torun.png) |
 
+## Layouts
+
+The card has three levels of detail – choose one with `layout`:
+
+| `layout` | What it shows |
+|---|---|
+| `tile` | Only the location name and one colored square per warning: the color is the level, the icon is the phenomenon (snow, wind, ice …). Green ✓ = no warning; an outlined square = a warning announced within 24 hours. Shapes: `tile_layout: horizontal`, `vertical` or `square`. |
+| `standard` (default) | What is in effect now, the next warning and three days; warning texts expand on tap. |
+| `full` | Like `standard`, with the full text and recommendations of every current and upcoming warning always visible. |
+
+![Tile, horizontal](images/tile-horizontal.png)
+
+![Tile, vertical and square](images/tile-shapes.png)
+
+<img src="images/full.png" alt="Full layout" width="420">
+
 ## Features
 
 - **Now:** every warning in force, with its level color, phenomenon icon, end time, value and probability. Tap a warning to expand the full description and the instructions.
 - **Next warning:** when nothing is active, a calm message and the next announced warning.
 - **Three days:** today, tomorrow and the day after, with their highest level and phenomena.
 - Picks the entities by itself: you only choose the location (the device created by the integration).
+- Tap, hold and double tap actions: more info, navigate to another view, run a script or action, toggle an entity, open a URL.
 - Visual editor, works with sections and masonry dashboards, light and dark themes.
 - Labels in English, Slovak, Czech, Polish and German, following the language of Home Assistant. Warning texts come from the integration in the language set there.
 - Levels 1–3 (yellow, orange, red) and level 4 (purple, used by DWD in Germany).
@@ -62,13 +79,39 @@ compact: true
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `device` | string | — | Device ID of a Weather Warnings location. |
-| `entity` | string | — | Any entity of the location (used when `device` is not set). |
+| `entity` | string | — | Any entity of the location (used when `device` is not set; also the entity for `more-info`). |
+| `layout` | string | `standard` | `tile`, `standard` or `full`. |
+| `tile_layout` | string | `horizontal` | Shape of the tile: `horizontal`, `vertical` or `square`. |
 | `title` | string | device name | Card title. Use `""` for no title. |
 | `show_header` | boolean | `true` | Show the title, area and current level. |
 | `show_days` | boolean | `true` | Show the today / tomorrow / day after overview. |
 | `show_details` | boolean | `true` | Allow expanding a warning to its description and instructions. |
 | `compact` | boolean | `false` | Smaller spacing and font. |
 | `hide_empty` | boolean | `false` | Hide the whole card when there are no warnings now or in the next three days. |
+| `tap_action` | action | `more-info` (tile), `none` (others) | What happens on tap. |
+| `hold_action` | action | `none` | What happens on hold. |
+| `double_tap_action` | action | `none` | What happens on double tap. |
+
+`show_header`, `show_days`, `show_details` and `compact` do not apply to the tile.
+
+### Actions
+
+The standard Home Assistant [actions](https://www.home-assistant.io/dashboards/actions/) are supported: `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` and `none`. Without an `entity`, `more-info` opens the current level sensor. Tapping a warning in the `standard` layout only expands its text, and tapping inside a warning text does nothing, so the text can be selected.
+
+```yaml
+type: custom:weather-warnings-card
+device: 0123456789abcdef0123456789abcdef
+layout: tile
+tile_layout: square
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/weather
+hold_action:
+  action: perform-action
+  perform_action: script.turn_on
+  target:
+    entity_id: script.close_the_awnings
+```
 
 ### Colors
 

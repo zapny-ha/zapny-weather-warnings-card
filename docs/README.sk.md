@@ -6,12 +6,27 @@ Karta pre Lovelace k integrácii [Weather Warnings](https://github.com/stanogust
 
 ![Banská Bystrica](../images/bb.png)
 
+## Rozloženia
+
+Karta má tri úrovne podrobnosti – vyberiete ich voľbou `layout`:
+
+| `layout` | Čo ukáže |
+|---|---|
+| `tile` | Iba názov lokality a jeden farebný štvorček za každú výstrahu: farba = stupeň, ikona = jav (sneženie, vietor, poľadovica …). Zelené ✓ = bez výstrahy; štvorček len s obrysom = výstraha ohlásená do 24 hodín. Tvary: `tile_layout: horizontal`, `vertical` alebo `square`. |
+| `standard` (predvolené) | Čo platí teraz, ďalšia výstraha a tri dni; texty výstrah sa rozbalia ťuknutím. |
+| `full` | Ako `standard`, ale celý text a odporúčania všetkých platných aj ohlásených výstrah sú stále viditeľné. |
+
+![Dlaždica, vodorovná](../images/tile-horizontal.png)
+
+![Dlaždica, zvislá a štvorcová](../images/tile-shapes.png)
+
 ## Čo karta vie
 
 - **Platí teraz:** všetky platné výstrahy s farbou stupňa, ikonou javu, koncom platnosti, hodnotou a pravdepodobnosťou. Ťuknutím na výstrahu sa rozbalí celý popis a odporúčania.
 - **Ďalšia výstraha:** keď nič neplatí, pokojná správa a najbližšia ohlásená výstraha.
 - **Tri dni:** dnes, zajtra a pozajtra s najvyšším stupňom a javmi.
 - Entity si nájde sama, stačí vybrať miesto (zariadenie, ktoré vytvorila integrácia).
+- Akcie pri ťuknutí, podržaní a dvojitom ťuknutí: detail entity, prechod na iný pohľad, spustenie skriptu či akcie, prepnutie entity, otvorenie URL.
 - Vizuálny editor, funguje v sekciách aj v klasickom rozložení, so svetlou aj tmavou témou.
 - Popisky v angličtine, slovenčine, češtine, poľštine a nemčine podľa jazyka Home Assistanta. Texty výstrah dodáva integrácia v jazyku, ktorý je nastavený v nej.
 - Stupne 1–3 (žltá, oranžová, červená) a stupeň 4 (fialová, používa ho DWD v Nemecku).
@@ -58,13 +73,37 @@ compact: true
 | Voľba | Typ | Predvolené | Popis |
 |---|---|---|---|
 | `device` | text | — | ID zariadenia (miesta) z Weather Warnings. |
-| `entity` | text | — | Ľubovoľná entita miesta (ak nie je zadané `device`). |
+| `entity` | text | — | Ľubovoľná entita miesta (ak nie je zadané `device`; aj entita pre `more-info`). |
+| `layout` | text | `standard` | `tile`, `standard` alebo `full`. |
+| `tile_layout` | text | `horizontal` | Tvar dlaždice: `horizontal`, `vertical` alebo `square`. |
 | `title` | text | názov zariadenia | Nadpis karty. `""` = bez nadpisu. |
 | `show_header` | bool | `true` | Nadpis, oblasť a aktuálny stupeň. |
 | `show_days` | bool | `true` | Prehľad dnes / zajtra / pozajtra. |
 | `show_details` | bool | `true` | Rozbalenie výstrahy na popis a odporúčania. |
 | `compact` | bool | `false` | Menšie medzery a písmo. |
 | `hide_empty` | bool | `false` | Skryje celú kartu, keď nie sú žiadne výstrahy teraz ani v najbližších troch dňoch. |
+| `tap_action` | akcia | `more-info` (dlaždica), `none` (ostatné) | Čo sa stane po ťuknutí. |
+| `hold_action` | akcia | `none` | Čo sa stane po podržaní. |
+| `double_tap_action` | akcia | `none` | Čo sa stane po dvojitom ťuknutí. |
+
+### Akcie
+
+Podporované sú štandardné [akcie Home Assistanta](https://www.home-assistant.io/dashboards/actions/): `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` a `none`. Bez `entity` otvorí `more-info` senzor aktuálneho stupňa. Ťuknutie na výstrahu v rozložení `standard` iba rozbalí jej text a ťuknutie do textu výstrahy nerobí nič (text sa dá označiť).
+
+```yaml
+type: custom:weather-warnings-card
+device: 0123456789abcdef0123456789abcdef
+layout: tile
+tile_layout: square
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/pocasie
+hold_action:
+  action: perform-action
+  perform_action: script.turn_on
+  target:
+    entity_id: script.zatiahni_markizy
+```
 
 ### Farby
 
