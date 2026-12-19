@@ -10,7 +10,7 @@
  * Tap, hold and double tap run standard Home Assistant actions.
  */
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const DOMAIN = "weather_warnings";
 
 const LEVEL_COLORS = {
@@ -36,6 +36,7 @@ const TEXTS = {
     compact: "Compact layout", show_header: "Show header",
     later: "Upcoming warnings",
     layout: "Layout", layout_tile: "Tile – name and warning icons", layout_standard: "Standard", layout_full: "Full – including warning texts",
+    popup_on: "Open the warning details popup on", popup_none: "Never", popup_tap: "Tap", popup_hold: "Hold", popup_double_tap: "Double tap", close: "Close",
     language: "Language", language_auto: "Home Assistant profile",
     tile_layout: "Tile shape", tile_horizontal: "Horizontal", tile_vertical: "Vertical", tile_square: "Square",
     tap_action: "Tap action", hold_action: "Hold action", double_tap_action: "Double tap action",
@@ -52,6 +53,7 @@ const TEXTS = {
     compact: "Kompaktné zobrazenie", show_header: "Zobraziť hlavičku",
     later: "Ďalšie výstrahy",
     layout: "Rozloženie", layout_tile: "Dlaždica – názov a ikony výstrah", layout_standard: "Štandardné", layout_full: "Úplné – aj s textami výstrah",
+    popup_on: "Otvoriť okno s detailmi výstrah pri", popup_none: "Nikdy", popup_tap: "Ťuknutí", popup_hold: "Podržaní", popup_double_tap: "Dvojitom ťuknutí", close: "Zavrieť",
     language: "Jazyk", language_auto: "Podľa profilu Home Assistanta",
     tile_layout: "Tvar dlaždice", tile_horizontal: "Vodorovná", tile_vertical: "Zvislá", tile_square: "Štvorcová",
     tap_action: "Akcia pri ťuknutí", hold_action: "Akcia pri podržaní", double_tap_action: "Akcia pri dvojitom ťuknutí",
@@ -68,6 +70,7 @@ const TEXTS = {
     compact: "Kompaktní zobrazení", show_header: "Zobrazit záhlaví",
     later: "Další výstrahy",
     layout: "Rozložení", layout_tile: "Dlaždice – název a ikony výstrah", layout_standard: "Standardní", layout_full: "Úplné – včetně textů výstrah",
+    popup_on: "Otevřít okno s detaily výstrah při", popup_none: "Nikdy", popup_tap: "Klepnutí", popup_hold: "Podržení", popup_double_tap: "Dvojitém klepnutí", close: "Zavřít",
     language: "Jazyk", language_auto: "Podle profilu Home Assistantu",
     tile_layout: "Tvar dlaždice", tile_horizontal: "Vodorovná", tile_vertical: "Svislá", tile_square: "Čtvercová",
     tap_action: "Akce při klepnutí", hold_action: "Akce při podržení", double_tap_action: "Akce při dvojitém klepnutí",
@@ -84,6 +87,7 @@ const TEXTS = {
     compact: "Widok kompaktowy", show_header: "Pokaż nagłówek",
     later: "Kolejne ostrzeżenia",
     layout: "Układ", layout_tile: "Kafelek – nazwa i ikony ostrzeżeń", layout_standard: "Standardowy", layout_full: "Pełny – z treścią ostrzeżeń",
+    popup_on: "Otwórz okno ze szczegółami ostrzeżeń przy", popup_none: "Nigdy", popup_tap: "Dotknięciu", popup_hold: "Przytrzymaniu", popup_double_tap: "Dwukrotnym dotknięciu", close: "Zamknij",
     language: "Język", language_auto: "Według profilu Home Assistant",
     tile_layout: "Kształt kafelka", tile_horizontal: "Poziomy", tile_vertical: "Pionowy", tile_square: "Kwadratowy",
     tap_action: "Akcja po dotknięciu", hold_action: "Akcja po przytrzymaniu", double_tap_action: "Akcja po dwukrotnym dotknięciu",
@@ -100,6 +104,7 @@ const TEXTS = {
     compact: "Kompakte Ansicht", show_header: "Kopfzeile anzeigen",
     later: "Weitere Warnungen",
     layout: "Darstellung", layout_tile: "Kachel – Name und Warnsymbole", layout_standard: "Standard", layout_full: "Vollständig – mit Warntexten",
+    popup_on: "Fenster mit Warndetails öffnen beim", popup_none: "Nie", popup_tap: "Tippen", popup_hold: "Halten", popup_double_tap: "Doppeltippen", close: "Schließen",
     language: "Sprache", language_auto: "Wie im Home-Assistant-Profil",
     tile_layout: "Kachelform", tile_horizontal: "Horizontal", tile_vertical: "Vertikal", tile_square: "Quadratisch",
     tap_action: "Aktion beim Tippen", hold_action: "Aktion beim Halten", double_tap_action: "Aktion beim Doppeltippen",
@@ -191,6 +196,7 @@ function deviceForEntity(hass, entityId) {
 
 const LAYOUTS = ["tile", "standard", "full"];
 const TILE_LAYOUTS = ["horizontal", "vertical", "square"];
+const POPUP_ON = ["none", "tap", "hold", "double_tap"];
 const HOLD_MS = 500;
 const DOUBLE_TAP_MS = 250;
 
@@ -237,6 +243,9 @@ class WeatherWarningsCard extends HTMLElement {
     if (config.language && !TEXTS[config.language]) {
       throw new Error(`language must be one of: ${Object.keys(TEXTS).join(", ")}`);
     }
+    if (config.popup_on && !POPUP_ON.includes(config.popup_on)) {
+      throw new Error(`popup_on must be one of: ${POPUP_ON.join(", ")}`);
+    }
     if (config.tile_layout && !TILE_LAYOUTS.includes(config.tile_layout)) {
       throw new Error(`tile_layout must be one of: ${TILE_LAYOUTS.join(", ")}`);
     }
@@ -256,6 +265,7 @@ class WeatherWarningsCard extends HTMLElement {
   set hass(hass) {
     const previous = this._hass;
     this._hass = hass;
+    if (this._popup) this._popup.hass = hass;
     if (!previous || this._changed(previous, hass)) this._render();
   }
 
@@ -276,8 +286,16 @@ class WeatherWarningsCard extends HTMLElement {
 
   // --- actions ----------------------------------------------------------------
 
+  /** The gesture that opens the details popup: the tile opens it on tap unless tap_action is set. */
+  _popupOn() {
+    const config = this._config || {};
+    if (config.popup_on) return config.popup_on;
+    return config.layout === "tile" && !config.tap_action ? "tap" : "none";
+  }
+
   /** Action config for tap / hold / double_tap, with the layout's default for tap. */
   _actionConfig(kind) {
+    if (this._popupOn() === kind) return { action: "popup" };
     const config = this._config?.[`${kind}_action`];
     if (config) return config;
     if (kind === "tap") return { action: this._config?.layout === "tile" ? "more-info" : "none" };
@@ -302,9 +320,39 @@ class WeatherWarningsCard extends HTMLElement {
       double_tap_action: this._actionConfig("double_tap"),
     };
     if (!hasAction(config[`${kind}_action`])) return;
+    if (config[`${kind}_action`].action === "popup") {
+      this._openPopup();
+      return;
+    }
     this.dispatchEvent(new CustomEvent("hass-action", {
       detail: { config, action: kind }, bubbles: true, composed: true,
     }));
+  }
+
+  // --- details popup --------------------------------------------------------------
+
+  _openPopup() {
+    if (this._popup || !this._hass) return;
+    const config = this._config;
+    const device = config.device || deviceForEntity(this._hass, config.entity);
+    if (!device) return;
+    const popup = document.createElement("weather-warnings-popup");
+    popup.onclose = () => { this._popup = undefined; };
+    this._popup = popup;
+    popup.open({
+      device,
+      language: config.language,
+      layout: "full",
+      title: "",
+      show_header: true,
+      show_days: true,
+      popup_on: "none",
+      tap_action: { action: "none" },
+    }, this._hass, config.title || this._deviceName(), this._t("close"));
+  }
+
+  disconnectedCallback() {
+    this._popup?.close();
   }
 
   _bindGestures() {
@@ -759,12 +807,18 @@ class WeatherWarningsCardEditor extends HTMLElement {
       if (layout === "standard") schema.push({ name: "show_details", selector: { boolean: {} } });
       schema.push({ name: "compact", selector: { boolean: {} } });
     }
+    const popupOn = this._config.popup_on || (layout === "tile" && !this._config.tap_action ? "tap" : "none");
+    const popupOptions = POPUP_ON.map((value) => ({ value, label: t(this._hass, `popup_${value}`) }));
     schema.push(
       { name: "hide_empty", selector: { boolean: {} } },
-      { name: "tap_action", selector: { ui_action: { default_action: layout === "tile" ? "more-info" : "none" } } },
-      { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
-      { name: "double_tap_action", selector: { ui_action: { default_action: "none" } } },
+      { name: "popup_on", selector: { select: { mode: "dropdown", options: popupOptions } } },
     );
+    // the gesture that opens the popup has no other action
+    for (const kind of ["tap", "hold", "double_tap"]) {
+      if (kind === popupOn) continue;
+      const fallback = kind === "tap" && layout === "tile" ? "more-info" : "none";
+      schema.push({ name: `${kind}_action`, selector: { ui_action: { default_action: fallback } } });
+    }
     return schema;
   }
 
@@ -784,16 +838,91 @@ class WeatherWarningsCardEditor extends HTMLElement {
     }
     this._form.hass = this._hass;
     this._form.schema = this._schema();
+    const layout = this._config.layout || "standard";
     this._form.data = {
+      popup_on: layout === "tile" && !this._config.tap_action ? "tap" : "none",
       layout: "standard", tile_layout: "horizontal", language: "auto", show_header: true, show_days: true, show_details: true, compact: false, hide_empty: false,
       ...this._config,
     };
   }
 }
 
+/** Popup with the full layout of one location, appended to <body> so no card container clips it. */
+class WeatherWarningsPopup extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._onKey = (ev) => { if (ev.key === "Escape") this.close(); };
+  }
+
+  open(config, hass, title, closeLabel) {
+    this.shadowRoot.innerHTML = `<style>${POPUP_STYLE}</style>
+      <div class="backdrop"></div>
+      <div class="dialog" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+        <div class="bar">
+          <div class="name">${escapeHtml(title)}</div>
+          <button class="close" title="${escapeHtml(closeLabel)}" aria-label="${escapeHtml(closeLabel)}">
+            <ha-icon icon="mdi:close"></ha-icon>
+          </button>
+        </div>
+        <div class="body"></div>
+      </div>`;
+    this._card = document.createElement("weather-warnings-card");
+    this._card.setConfig(config);
+    this._card.hass = hass;
+    this.shadowRoot.querySelector(".body").appendChild(this._card);
+    this.shadowRoot.querySelector(".backdrop").addEventListener("click", () => this.close());
+    const button = this.shadowRoot.querySelector(".close");
+    button.addEventListener("click", () => this.close());
+    document.addEventListener("keydown", this._onKey);
+    document.body.appendChild(this);
+    requestAnimationFrame(() => button.focus());
+  }
+
+  set hass(hass) {
+    if (this._card) this._card.hass = hass;
+  }
+
+  close() {
+    document.removeEventListener("keydown", this._onKey);
+    this.remove();
+    this.onclose?.();
+  }
+}
+
+const POPUP_STYLE = `
+  :host {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
+  .dialog {
+    position: relative; display: flex; flex-direction: column;
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px);
+    background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121);
+    border-radius: var(--ha-dialog-border-radius, 24px); overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 12px 8px 0 16px; }
+  .name { flex: 1; min-width: 0; font-size: 1.3em; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .close {
+    width: 40px; height: 40px; border: 0; border-radius: 50%; flex: none; cursor: pointer;
+    background: none; color: inherit; display: flex; align-items: center; justify-content: center;
+  }
+  .close:hover, .close:focus-visible { background: rgba(127, 127, 127, 0.15); outline: none; }
+  .body {
+    overflow: auto; padding-bottom: 8px;
+    --ha-card-box-shadow: none; --ha-card-border-width: 0; --ha-card-background: transparent;
+  }
+  @media (max-width: 600px) {
+    .dialog { width: 100vw; height: 100%; max-height: none; border-radius: 0; }
+  }
+`;
+
 if (!customElements.get("weather-warnings-card")) {
   customElements.define("weather-warnings-card", WeatherWarningsCard);
   customElements.define("weather-warnings-card-editor", WeatherWarningsCardEditor);
+  customElements.define("weather-warnings-popup", WeatherWarningsPopup);
 }
 
 window.customCards = window.customCards || [];

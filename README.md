@@ -26,12 +26,19 @@ The card has three levels of detail – choose one with `layout`:
 
 <img src="images/full.png" alt="Full layout" width="420">
 
+### Details popup
+
+Any card can open a popup with the full details of all warnings (the `full` layout) – handy for the tile. The tile opens it on tap by default; choose the gesture with `popup_on: tap | hold | double_tap | none`, or use `action: popup` in any `*_action`. The popup closes with ✕, Escape or a tap outside, and covers the whole screen on phones.
+
+<img src="images/popup.png" alt="Details popup" width="600">
+
 ## Features
 
 - **Now:** every warning in force, with its level color, phenomenon icon, end time, value and probability. Tap a warning to expand the full description and the instructions.
 - **Next warning:** when nothing is active, a calm message and the next announced warning.
 - **Three days:** today, tomorrow and the day after, with their highest level and phenomena.
 - Picks the entities by itself: you only choose the location (the device created by the integration).
+- Details popup with the full warning texts.
 - Tap, hold and double tap actions: more info, navigate to another view, run a script or action, toggle an entity, open a URL.
 - Visual editor, works with sections and masonry dashboards, light and dark themes.
 - Labels in English, Slovak, Czech, Polish and German. By default the card follows the language of your Home Assistant profile; set `language` to fix it for one card. Warning texts (phenomenon, description, recommendations) come from the integration – change their language in the integration options (Settings → Devices & services → Weather Warnings → Configure).
@@ -89,6 +96,7 @@ compact: true
 | `show_details` | boolean | `true` | Allow expanding a warning to its description and instructions. |
 | `compact` | boolean | `false` | Smaller spacing and font. |
 | `hide_empty` | boolean | `false` | Hide the whole card when there are no warnings now or in the next three days. |
+| `popup_on` | string | `tap` (tile without `tap_action`), `none` (others) | Gesture that opens the details popup: `tap`, `hold`, `double_tap` or `none`. |
 | `tap_action` | action | `more-info` (tile), `none` (others) | What happens on tap. |
 | `hold_action` | action | `none` | What happens on hold. |
 | `double_tap_action` | action | `none` | What happens on double tap. |
@@ -97,7 +105,7 @@ compact: true
 
 ### Actions
 
-The standard Home Assistant [actions](https://www.home-assistant.io/dashboards/actions/) are supported: `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` and `none`. Without an `entity`, `more-info` opens the current level sensor. Tapping a warning in the `standard` layout only expands its text, and tapping inside a warning text does nothing, so the text can be selected.
+The standard Home Assistant [actions](https://www.home-assistant.io/dashboards/actions/) are supported: `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` and `none` – plus `popup`, which opens the details popup. Without an `entity`, `more-info` opens the current level sensor. Tapping a warning in the `standard` layout only expands its text, and tapping inside a warning text does nothing, so the text can be selected.
 
 ```yaml
 type: custom:weather-warnings-card

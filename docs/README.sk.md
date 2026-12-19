@@ -20,12 +20,19 @@ Karta má tri úrovne podrobnosti – vyberiete ich voľbou `layout`:
 
 ![Dlaždica, zvislá a štvorcová](../images/tile-shapes.png)
 
+### Okno s detailmi výstrah
+
+Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozloženie `full`) – hodí sa najmä pri dlaždici. Dlaždica ho predvolene otvorí ťuknutím; gesto zmeníte voľbou `popup_on: tap | hold | double_tap | none` alebo použijete `action: popup` v ľubovoľnej `*_action`. Okno sa zatvorí krížikom, klávesom Escape alebo ťuknutím mimo neho, na telefóne zaberie celú obrazovku.
+
+<img src="../images/popup.png" alt="Okno s detailmi" width="600">
+
 ## Čo karta vie
 
 - **Platí teraz:** všetky platné výstrahy s farbou stupňa, ikonou javu, koncom platnosti, hodnotou a pravdepodobnosťou. Ťuknutím na výstrahu sa rozbalí celý popis a odporúčania.
 - **Ďalšia výstraha:** keď nič neplatí, pokojná správa a najbližšia ohlásená výstraha.
 - **Tri dni:** dnes, zajtra a pozajtra s najvyšším stupňom a javmi.
 - Entity si nájde sama, stačí vybrať miesto (zariadenie, ktoré vytvorila integrácia).
+- Okno s detailmi výstrah s celými textami.
 - Akcie pri ťuknutí, podržaní a dvojitom ťuknutí: detail entity, prechod na iný pohľad, spustenie skriptu či akcie, prepnutie entity, otvorenie URL.
 - Vizuálny editor, funguje v sekciách aj v klasickom rozložení, so svetlou aj tmavou témou.
 - Popisky v angličtine, slovenčine, češtine, poľštine a nemčine. Predvolene sa karta riadi jazykom tvojho profilu v Home Assistante; voľbou `language` ho nastavíš pre konkrétnu kartu. Texty výstrah (jav, popis, odporúčania) dodáva integrácia – ich jazyk zmeníš v nastaveniach integrácie (Nastavenia → Zariadenia a služby → Weather Warnings → Konfigurovať).
@@ -83,13 +90,14 @@ compact: true
 | `show_details` | bool | `true` | Rozbalenie výstrahy na popis a odporúčania. |
 | `compact` | bool | `false` | Menšie medzery a písmo. |
 | `hide_empty` | bool | `false` | Skryje celú kartu, keď nie sú žiadne výstrahy teraz ani v najbližších troch dňoch. |
+| `popup_on` | text | `tap` (dlaždica bez `tap_action`), `none` (ostatné) | Gesto, ktoré otvorí okno s detailmi: `tap`, `hold`, `double_tap` alebo `none`. |
 | `tap_action` | akcia | `more-info` (dlaždica), `none` (ostatné) | Čo sa stane po ťuknutí. |
 | `hold_action` | akcia | `none` | Čo sa stane po podržaní. |
 | `double_tap_action` | akcia | `none` | Čo sa stane po dvojitom ťuknutí. |
 
 ### Akcie
 
-Podporované sú štandardné [akcie Home Assistanta](https://www.home-assistant.io/dashboards/actions/): `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` a `none`. Bez `entity` otvorí `more-info` senzor aktuálneho stupňa. Ťuknutie na výstrahu v rozložení `standard` iba rozbalí jej text a ťuknutie do textu výstrahy nerobí nič (text sa dá označiť).
+Podporované sú štandardné [akcie Home Assistanta](https://www.home-assistant.io/dashboards/actions/): `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` a `none` – a navyše `popup`, ktorá otvorí okno s detailmi. Bez `entity` otvorí `more-info` senzor aktuálneho stupňa. Ťuknutie na výstrahu v rozložení `standard` iba rozbalí jej text a ťuknutie do textu výstrahy nerobí nič (text sa dá označiť).
 
 ```yaml
 type: custom:weather-warnings-card
