@@ -10,7 +10,7 @@
  * Tap, hold and double tap run standard Home Assistant actions.
  */
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const DOMAIN = "weather_warnings";
 
 const LEVEL_COLORS = {
@@ -109,25 +109,76 @@ const TEXTS = {
     tile_layout: "Kachelform", tile_horizontal: "Horizontal", tile_vertical: "Vertikal", tile_square: "Quadratisch",
     tap_action: "Aktion beim Tippen", hold_action: "Aktion beim Halten", double_tap_action: "Aktion beim Doppeltippen",
   },
+  hr: {
+    now: "Trenutačno na snazi", today: "Danas", tomorrow: "Sutra", day_after: "Prekosutra",
+    none: "Nema upozorenja", none_now: "Trenutačno nema upozorenja", next: "Sljedeće upozorenje",
+    from: "od {t}", until: "do {t}", until_notice: "do opoziva", all_day: "cijeli dan",
+    level: "{n}. stupanj", instruction: "Preporuke", outside: "Izvan podržanog područja",
+    not_found: "Nije pronađena lokacija Weather Warnings. Odaberite lokaciju u postavkama kartice.",
+    unavailable: "Upozorenja nisu dostupna", source: "Izvor",
+    device: "Lokacija", title: "Naslov (neobavezno)", show_days: "Prikaži danas, sutra i prekosutra",
+    show_details: "Omogući proširivanje punog teksta upozorenja", hide_empty: "Sakrij karticu kad nema upozorenja",
+    compact: "Kompaktni prikaz", show_header: "Prikaži zaglavlje",
+    later: "Ostala upozorenja",
+    layout: "Izgled", layout_tile: "Pločica – naziv i ikone upozorenja", layout_standard: "Standardno", layout_full: "Potpuno – s tekstovima upozorenja",
+    popup_on: "Otvori prozor s detaljima upozorenja na", popup_none: "Nikad", popup_tap: "Dodir", popup_hold: "Držanje", popup_double_tap: "Dvostruki dodir", close: "Zatvori",
+    language: "Jezik", language_auto: "Kao u profilu Home Assistanta",
+    tile_layout: "Oblik pločice", tile_horizontal: "Vodoravno", tile_vertical: "Okomito", tile_square: "Kvadrat",
+    tap_action: "Radnja na dodir", hold_action: "Radnja na držanje", double_tap_action: "Radnja na dvostruki dodir",
+  },
+  sl: {
+    now: "Trenutno velja", today: "Danes", tomorrow: "Jutri", day_after: "Pojutrišnjem",
+    none: "Brez opozoril", none_now: "Trenutno ni opozoril", next: "Naslednje opozorilo",
+    from: "od {t}", until: "do {t}", until_notice: "do preklica", all_day: "ves dan",
+    level: "{n}. stopnja", instruction: "Priporočila", outside: "Zunaj podprtega območja",
+    not_found: "Lokacija Weather Warnings ni bila najdena. Izberite lokacijo v nastavitvah kartice.",
+    unavailable: "Opozorila niso na voljo", source: "Vir",
+    device: "Lokacija", title: "Naslov (neobvezno)", show_days: "Prikaži danes, jutri in pojutrišnjem",
+    show_details: "Omogoči razširitev celotnega besedila opozorila", hide_empty: "Skrij kartico, ko ni opozoril",
+    compact: "Strnjen prikaz", show_header: "Prikaži glavo",
+    later: "Druga opozorila",
+    layout: "Postavitev", layout_tile: "Ploščica – ime in ikone opozoril", layout_standard: "Standardno", layout_full: "Polno – z besedili opozoril",
+    popup_on: "Odpri okno s podrobnostmi opozoril ob", popup_none: "Nikoli", popup_tap: "Dotiku", popup_hold: "Pridržanju", popup_double_tap: "Dvojnem dotiku", close: "Zapri",
+    language: "Jezik", language_auto: "Kot v profilu Home Assistanta",
+    tile_layout: "Oblika ploščice", tile_horizontal: "Vodoravno", tile_vertical: "Navpično", tile_square: "Kvadrat",
+    tap_action: "Dejanje ob dotiku", hold_action: "Dejanje ob pridržanju", double_tap_action: "Dejanje ob dvojnem dotiku",
+  },
+  uk: {
+    now: "Діє зараз", today: "Сьогодні", tomorrow: "Завтра", day_after: "Післязавтра",
+    none: "Попереджень немає", none_now: "Зараз попереджень немає", next: "Наступне попередження",
+    from: "з {t}", until: "до {t}", until_notice: "до скасування", all_day: "увесь день",
+    level: "рівень {n}", instruction: "Рекомендації", outside: "Поза підтримуваною територією",
+    not_found: "Не знайдено місце Weather Warnings. Виберіть місце в налаштуваннях картки.",
+    unavailable: "Попередження недоступні", source: "Джерело",
+    device: "Місце", title: "Заголовок (необов’язково)", show_days: "Показувати сьогодні, завтра й післязавтра",
+    show_details: "Дозволити розгортати повний текст попередження", hide_empty: "Ховати картку, коли попереджень немає",
+    compact: "Компактний вигляд", show_header: "Показувати заголовок",
+    later: "Інші попередження",
+    layout: "Вигляд", layout_tile: "Плитка – назва та значки попереджень", layout_standard: "Стандартний", layout_full: "Повний – з текстами попереджень",
+    popup_on: "Відкривати вікно з подробицями попереджень за", popup_none: "Ніколи", popup_tap: "Дотиком", popup_hold: "Утриманням", popup_double_tap: "Подвійним дотиком", close: "Закрити",
+    language: "Мова", language_auto: "Як у профілі Home Assistant",
+    tile_layout: "Форма плитки", tile_horizontal: "Горизонтальна", tile_vertical: "Вертикальна", tile_square: "Квадратна",
+    tap_action: "Дія за дотиком", hold_action: "Дія за утриманням", double_tap_action: "Дія за подвійним дотиком",
+  },
 };
 
 // phenomenon_id / name keywords -> icon (ids differ by source: "wind", "vietor", "silnywiatr" …)
 const ICONS = [
-  [/thunder|burk|bour|burz|gewitter/, "mdi:weather-lightning"],
-  [/avalanch|lavin|lawin/, "mdi:landslide"],
-  [/fire|pozar|pożar|brand/, "mdi:fire-alert"],
-  [/flood|povod|powod|hochwasser|uberflut/, "mdi:home-flood"],
+  [/thunder|burk|bour|burz|gewitter|grmljav|nevihta|гроз/, "mdi:weather-lightning"],
+  [/avalanch|lavin|lawin|plaz|лавин/, "mdi:landslide"],
+  [/fire|pozar|pożar|brand|пожеж/, "mdi:fire-alert"],
+  [/flood|povod|powod|hochwasser|uberflut|poplav|паводк|повін|повен/, "mdi:home-flood"],
   [/drought|sucho|susza|trocken/, "mdi:water-off"],
   [/smog|ozon|ozone|pm10|so2|no2/, "mdi:smog"],
   [/uv/, "mdi:weather-sunny-alert"],
-  [/zavej|zawiej|drift|verweh|jazyk|fujav/, "mdi:weather-snowy-heavy"],
-  [/ice|lad|lód|lod|glat|glaze|poladov|naledi|oblodz|golol|marzn|mrzn|gefrier|namraz/, "mdi:snowflake-alert"],
-  [/snow|snez|sniez|sněž|snih|sneh|schnee/, "mdi:weather-snowy-heavy"],
-  [/wind|vietor|vitr|wiatr|boen|sturm|orkan|storm|gust/, "mdi:weather-windy"],
-  [/rain|dazd|dest|deszcz|regen|zraz|opad|precip/, "mdi:weather-pouring"],
-  [/fog|hmla|mlha|mgla|mgła|nebel/, "mdi:weather-fog"],
-  [/high-temp|heat|horuc|vedro|upal|upał|hitze|warme|vysoke/, "mdi:thermometer-high"],
-  [/low-temp|cold|frost|mraz|mróz|mroz|kalte|nizk|tief/, "mdi:thermometer-low"],
+  [/zavej|zawiej|drift|verweh|jazyk|fujav|хуртовин|завірюх/, "mdi:weather-snowy-heavy"],
+  [/ice|lad|lód|lod|glat|glaze|poladov|naledi|oblodz|golol|marzn|mrzn|gefrier|namraz|ожелед/, "mdi:snowflake-alert"],
+  [/snow|snez|sniez|sněž|snih|sneh|schnee|snijeg|sneg|сніг|снег/, "mdi:weather-snowy-heavy"],
+  [/wind|vietor|vitr|wiatr|boen|sturm|orkan|storm|gust|vjetar|veter|burja|вітер/, "mdi:weather-windy"],
+  [/rain|dazd|dest|deszcz|regen|zraz|opad|precip|kisa|dez|дощ|злив/, "mdi:weather-pouring"],
+  [/fog|hmla|mlha|mgla|mgła|nebel|magla|megla|туман/, "mdi:weather-fog"],
+  [/high-temp|heat|horuc|vedro|upal|upał|hitze|warme|vysoke|vrucin|vrocin|спек/, "mdi:thermometer-high"],
+  [/low-temp|cold|frost|mraz|mróz|mroz|kalte|nizk|tief|hladno|мороз/, "mdi:thermometer-low"],
   [/thaw|topen|tani|roztop|tau/, "mdi:snowflake-melt"],
   [/coast|pobrez|kuste/, "mdi:waves"],
 ];
@@ -165,7 +216,10 @@ function textToHtml(text) {
     .join("");
 }
 
-const LANGUAGE_NAMES = { en: "English", sk: "Slovenčina", cs: "Čeština", pl: "Polski", de: "Deutsch" };
+const LANGUAGE_NAMES = {
+  en: "English", sk: "Slovenčina", cs: "Čeština", pl: "Polski", de: "Deutsch",
+  hr: "Hrvatski", sl: "Slovenščina", uk: "Українська",
+};
 
 function languageOf(hass, override) {
   const lang = (override || hass?.locale?.language || hass?.language || "en").split("-")[0].toLowerCase();
