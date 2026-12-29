@@ -10,7 +10,7 @@
  * Tap, hold and double tap run standard Home Assistant actions.
  */
 
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const DOMAIN = "weather_warnings";
 
 const LEVEL_COLORS = {
@@ -160,25 +160,43 @@ const TEXTS = {
     tile_layout: "Форма плитки", tile_horizontal: "Горизонтальна", tile_vertical: "Вертикальна", tile_square: "Квадратна",
     tap_action: "Дія за дотиком", hold_action: "Дія за утриманням", double_tap_action: "Дія за подвійним дотиком",
   },
+  hu: {
+    now: "Most érvényes", today: "Ma", tomorrow: "Holnap", day_after: "Holnapután",
+    none: "Nincs figyelmeztetés", none_now: "Jelenleg nincs érvényes figyelmeztetés", next: "Következő figyelmeztetés",
+    from: "{t}-tól", until: "{t}-ig", until_notice: "visszavonásig", all_day: "egész nap",
+    level: "{n}. fokozat", instruction: "Teendők", outside: "Nem támogatott területen",
+    not_found: "Nem található Weather Warnings hely. Válasszon helyet a kártya beállításaiban.",
+    unavailable: "A figyelmeztetések nem érhetők el", source: "Forrás",
+    device: "Hely", title: "Cím (nem kötelező)", show_days: "Ma, holnap és holnapután megjelenítése",
+    show_details: "A teljes figyelmeztető szöveg lenyitható", hide_empty: "Kártya elrejtése, ha nincs figyelmeztetés",
+    compact: "Tömör nézet", show_header: "Fejléc megjelenítése",
+    later: "További figyelmeztetések",
+    layout: "Elrendezés", layout_tile: "Csempe – név és figyelmeztető ikonok", layout_standard: "Normál", layout_full: "Teljes – figyelmeztető szövegekkel",
+    popup_on: "Részletes ablak megnyitása", popup_none: "Soha", popup_tap: "Koppintásra", popup_hold: "Nyomva tartásra", popup_double_tap: "Dupla koppintásra", close: "Bezárás",
+    language: "Nyelv", language_auto: "Mint a Home Assistant profilban",
+    tile_layout: "Csempe alakja", tile_horizontal: "Vízszintes", tile_vertical: "Függőleges", tile_square: "Négyzet",
+    tap_action: "Művelet koppintásra", hold_action: "Művelet nyomva tartásra", double_tap_action: "Művelet dupla koppintásra",
+  },
 };
 
 // phenomenon_id / name keywords -> icon (ids differ by source: "wind", "vietor", "silnywiatr" …)
 const ICONS = [
-  [/thunder|burk|bour|burz|gewitter|grmljav|nevihta|гроз/, "mdi:weather-lightning"],
-  [/avalanch|lavin|lawin|plaz|лавин/, "mdi:landslide"],
+  [/thunder|burk|bour|burz|gewitter|grmljav|nevihta|гроз|zivatar|-ts/, "mdi:weather-lightning"],
+  [/avalanch|lavin|lawin|plaz|лавин|lavina/, "mdi:landslide"],
   [/fire|pozar|pożar|brand|пожеж/, "mdi:fire-alert"],
-  [/flood|povod|powod|hochwasser|uberflut|poplav|паводк|повін|повен/, "mdi:home-flood"],
+  [/flood|povod|powod|hochwasser|uberflut|poplav|паводк|повін|повен|arviz/, "mdi:home-flood"],
   [/drought|sucho|susza|trocken/, "mdi:water-off"],
   [/smog|ozon|ozone|pm10|so2|no2/, "mdi:smog"],
-  [/uv/, "mdi:weather-sunny-alert"],
-  [/zavej|zawiej|drift|verweh|jazyk|fujav|хуртовин|завірюх/, "mdi:weather-snowy-heavy"],
-  [/ice|lad|lód|lod|glat|glaze|poladov|naledi|oblodz|golol|marzn|mrzn|gefrier|namraz|ожелед/, "mdi:snowflake-alert"],
-  [/snow|snez|sniez|sněž|snih|sneh|schnee|snijeg|sneg|сніг|снег/, "mdi:weather-snowy-heavy"],
-  [/wind|vietor|vitr|wiatr|boen|sturm|orkan|storm|gust|vjetar|veter|burja|вітер/, "mdi:weather-windy"],
-  [/rain|dazd|dest|deszcz|regen|zraz|opad|precip|kisa|dez|дощ|злив/, "mdi:weather-pouring"],
-  [/fog|hmla|mlha|mgla|mgła|nebel|magla|megla|туман/, "mdi:weather-fog"],
-  [/high-temp|heat|horuc|vedro|upal|upał|hitze|warme|vysoke|vrucin|vrocin|спек/, "mdi:thermometer-high"],
-  [/low-temp|cold|frost|mraz|mróz|mroz|kalte|nizk|tief|hladno|мороз/, "mdi:thermometer-low"],
+  [/(^|[^a-z])uv/, "mdi:weather-sunny-alert"],
+  [/zavej|zawiej|drift|verweh|jazyk|fujav|хуртовин|завірюх|hofuvas/, "mdi:weather-snowy-heavy"],
+  [/ice|lad|lód|lod|glat|glaze|poladov|naledi|oblodz|golol|marzn|mrzn|gefrier|namraz|ожелед|onos|fzra/, "mdi:snowflake-alert"],
+  [/snow|snez|sniez|sněž|snih|sneh|schnee|snijeg|sneg|сніг|снег|havaz|-snow/, "mdi:weather-snowy-heavy"],
+  [/rainstorm|felhoszak/, "mdi:weather-pouring"],
+  [/wind|vietor|vitr|wiatr|boen|sturm|orkan|storm|gust|vjetar|veter|burja|вітер|szel/, "mdi:weather-windy"],
+  [/rain|dazd|dest|deszcz|regen|zraz|opad|precip|kisa|dez|дощ|злив|eso|felhoszak/, "mdi:weather-pouring"],
+  [/fog|hmla|mlha|mgla|mgła|nebel|magla|megla|туман|kod\b|-fog/, "mdi:weather-fog"],
+  [/high-temp|heat|horuc|vedro|upal|upał|hitze|warme|vysoke|vrucin|vrocin|спек|hotx|hoseg|meleg|homerseklet/, "mdi:thermometer-high"],
+  [/low-temp|cold|frost|mraz|mróz|mroz|kalte|nizk|tief|hladno|мороз|coldx|hideg|fagy/, "mdi:thermometer-low"],
   [/thaw|topen|tani|roztop|tau/, "mdi:snowflake-melt"],
   [/coast|pobrez|kuste/, "mdi:waves"],
 ];
@@ -218,7 +236,7 @@ function textToHtml(text) {
 
 const LANGUAGE_NAMES = {
   en: "English", sk: "Slovenčina", cs: "Čeština", pl: "Polski", de: "Deutsch",
-  hr: "Hrvatski", sl: "Slovenščina", uk: "Українська",
+  hr: "Hrvatski", sl: "Slovenščina", uk: "Українська", hu: "Magyar",
 };
 
 function languageOf(hass, override) {
