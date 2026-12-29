@@ -1,8 +1,19 @@
-# Weather Warnings Card
+<p align="center">
+  <img src="../brand/icon.png" width="128" alt="Zapny">
+</p>
 
-Karta pre Lovelace k integrácii [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) pre Home Assistant. Na jednej karte ukáže oficiálne výstrahy pre jedno miesto: čo platí teraz, čo príde ďalej a prehľad na dnes, zajtra a pozajtra.
+<h1 align="center">Zapny Weather Warnings Card</h1>
 
-🇬🇧 [English version](../README.md)
+<p align="center">
+  <a href="../README.md">English</a> · <a href="README.sk.md">Slovensky</a> · <a href="https://zapny.eu">zapny.eu</a>
+</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-weather-warnings-card" alt="Release">
+</p>
+
+**Zapny Weather Warnings Card** je karta pre Lovelace k integrácii [Zapny Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings). Na jednej karte ukáže oficiálne výstrahy pre jedno miesto: čo platí teraz, čo príde ďalej a prehľad na dnes, zajtra a pozajtra. Súčasť rodiny [Zapny](https://zapny.eu): malé, spoľahlivé doplnky pre Home Assistant.
 
 ![Banská Bystrica](../images/bb.png)
 
@@ -12,7 +23,7 @@ Karta má tri úrovne podrobnosti – vyberiete ich voľbou `layout`:
 
 | `layout` | Čo ukáže |
 |---|---|
-| `tile` | Iba názov lokality a jeden farebný štvorček za každú výstrahu: farba = stupeň, ikona = jav (sneženie, vietor, poľadovica …). Zelené ✓ = bez výstrahy; štvorček len s obrysom = výstraha ohlásená do 24 hodín. Tvary: `tile_layout: horizontal`, `vertical` alebo `square`. |
+| `tile` | Iba názov lokality a jeden farebný štvorček za každú výstrahu: farba = stupeň, ikona = jav (sneženie, vietor, poľadovica …). Tyrkysové ✓ = bez výstrahy; štvorček len s obrysom = výstraha ohlásená do 24 hodín. Tvary: `tile_layout: horizontal`, `vertical` alebo `square`. |
 | `standard` (predvolené) | Čo platí teraz, ďalšia výstraha a tri dni; texty výstrah sa rozbalia ťuknutím. |
 | `full` | Ako `standard`, ale celý text a odporúčania všetkých platných aj ohlásených výstrah sú stále viditeľné. |
 
@@ -35,13 +46,13 @@ Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozlo�
 - Okno s detailmi výstrah s celými textami.
 - Akcie pri ťuknutí, podržaní a dvojitom ťuknutí: detail entity, prechod na iný pohľad, spustenie skriptu či akcie, prepnutie entity, otvorenie URL.
 - Vizuálny editor, funguje v sekciách aj v klasickom rozložení, so svetlou aj tmavou témou.
-- Popisky v angličtine, slovenčine, češtine, poľštine, nemčine, chorvátčine, slovinčine, ukrajinčine a maďarčine. Predvolene sa karta riadi jazykom tvojho profilu v Home Assistante; voľbou `language` ho nastavíš pre konkrétnu kartu. Texty výstrah (jav, popis, odporúčania) dodáva integrácia – ich jazyk zmeníš v nastaveniach integrácie (Nastavenia → Zariadenia a služby → Weather Warnings → Konfigurovať).
+- Popisky v angličtine, slovenčine, češtine, poľštine, nemčine, chorvátčine, slovinčine, ukrajinčine a maďarčine. Predvolene sa karta riadi jazykom tvojho profilu v Home Assistante; voľbou `language` ho nastavíš pre konkrétnu kartu. Texty výstrah (jav, popis, odporúčania) dodáva integrácia – ich jazyk zmeníš v nastaveniach integrácie (Nastavenia → Zariadenia a služby → Zapny Weather Warnings → Konfigurovať).
 - Stupne 1–3 (žltá, oranžová, červená) a stupeň 4 (fialová, používa ho DWD v Nemecku).
 
 ## Požiadavky
 
 - Home Assistant 2024.8 alebo novší.
-- Integrácia [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) s aspoň jedným miestom.
+- Integrácia [Zapny Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) s aspoň jedným miestom.
 
 ## Inštalácia
 
@@ -49,7 +60,7 @@ Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozlo�
 
 1. HACS → ⋮ → **Custom repositories**.
 2. Repozitár: `https://github.com/zapny-ha/zapny-weather-warnings-card`, typ **Dashboard**.
-3. Vyhľadajte **Weather Warnings Card**, stiahnite ju a obnovte prehliadač.
+3. Vyhľadajte **Zapny Weather Warnings Card**, stiahnite ju a obnovte prehliadač.
 
 ### Ručne
 
@@ -59,7 +70,7 @@ Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozlo�
 
 ## Použitie
 
-Upraviť dashboard → **Pridať kartu** → **Weather Warnings Card** a vyberte miesto. Alebo v YAML:
+Upraviť dashboard → **Pridať kartu** → **Zapny Weather Warnings Card** a vyberte miesto. Alebo v YAML:
 
 ```yaml
 type: custom:weather-warnings-card
@@ -79,7 +90,7 @@ compact: true
 
 | Voľba | Typ | Predvolené | Popis |
 |---|---|---|---|
-| `device` | text | — | ID zariadenia (miesta) z Weather Warnings. |
+| `device` | text | — | ID zariadenia (miesta) zo Zapny Weather Warnings. |
 | `entity` | text | — | Ľubovoľná entita miesta (ak nie je zadané `device`; aj entita pre `more-info`). |
 | `layout` | text | `standard` | `tile`, `standard` alebo `full`. |
 | `tile_layout` | text | `horizontal` | Tvar dlaždice: `horizontal`, `vertical` alebo `square`. |
@@ -117,3 +128,14 @@ hold_action:
 ### Farby
 
 Farby stupňov zmeníte v téme alebo cez card-mod premennými `--ww-level-0` až `--ww-level-4`.
+
+## Podpora
+
+- Chyby a nápady: [Issues](https://github.com/zapny-ha/zapny-weather-warnings-card/issues)
+- Pri hlásení uveďte verziu Home Assistantu, verziu karty a výpis konzoly prehliadača (karta v nej vypíše svoju verziu).
+- Dokumentácia a novinky: [zapny.eu](https://zapny.eu)
+
+Karta zobrazuje výstrahy z integrácie; nenahrádza oficiálne výstrahy národnej meteorologickej služby.
+
+---
+<sub>Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa. / Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa.</sub>

@@ -1,8 +1,19 @@
-# Weather Warnings Card
+<p align="center">
+  <img src="brand/icon.png" width="128" alt="Zapny">
+</p>
 
-A Lovelace card for the [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) Home Assistant integration. It shows the official weather warnings of one location on one card: what is in force now, what comes next, and an overview of today, tomorrow and the day after.
+<h1 align="center">Zapny Weather Warnings Card</h1>
 
-🇸🇰 [Slovenská verzia](docs/README.sk.md)
+<p align="center">
+  <a href="README.md">English</a> · <a href="docs/README.sk.md">Slovensky</a> · <a href="https://zapny.eu">zapny.eu</a>
+</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-weather-warnings-card" alt="Release">
+</p>
+
+**Zapny Weather Warnings Card** is a Lovelace card for the [Zapny Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) integration. It shows the official weather warnings of one location on one card: what is in force now, what comes next, and an overview of today, tomorrow and the day after. Part of the [Zapny](https://zapny.eu) family: small, dependable add-ons for Home Assistant.
 
 | Slovakia, active warnings | Germany, dark theme, level 4 |
 |---|---|
@@ -16,7 +27,7 @@ The card has three levels of detail – choose one with `layout`:
 
 | `layout` | What it shows |
 |---|---|
-| `tile` | Only the location name and one colored square per warning: the color is the level, the icon is the phenomenon (snow, wind, ice …). Green ✓ = no warning; an outlined square = a warning announced within 24 hours. Shapes: `tile_layout: horizontal`, `vertical` or `square`. |
+| `tile` | Only the location name and one colored square per warning: the color is the level, the icon is the phenomenon (snow, wind, ice …). Teal ✓ = no warning; an outlined square = a warning announced within 24 hours. Shapes: `tile_layout: horizontal`, `vertical` or `square`. |
 | `standard` (default) | What is in effect now, the next warning and three days; warning texts expand on tap. |
 | `full` | Like `standard`, with the full text and recommendations of every current and upcoming warning always visible. |
 
@@ -41,13 +52,13 @@ Any card can open a popup with the full details of all warnings (the `full` layo
 - Details popup with the full warning texts.
 - Tap, hold and double tap actions: more info, navigate to another view, run a script or action, toggle an entity, open a URL.
 - Visual editor, works with sections and masonry dashboards, light and dark themes.
-- Labels in English, Slovak, Czech, Polish, German, Croatian, Slovenian, Ukrainian and Hungarian. By default the card follows the language of your Home Assistant profile; set `language` to fix it for one card. Warning texts (phenomenon, description, recommendations) come from the integration – change their language in the integration options (Settings → Devices & services → Weather Warnings → Configure).
+- Labels in English, Slovak, Czech, Polish, German, Croatian, Slovenian, Ukrainian and Hungarian. By default the card follows the language of your Home Assistant profile; set `language` to fix it for one card. Warning texts (phenomenon, description, recommendations) come from the integration – change their language in the integration options (Settings → Devices & services → Zapny Weather Warnings → Configure).
 - Levels 1–3 (yellow, orange, red) and level 4 (purple, used by DWD in Germany).
 
 ## Requirements
 
 - Home Assistant 2024.8 or newer.
-- The [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) integration with at least one location.
+- The [Zapny Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) integration with at least one location.
 
 ## Installation
 
@@ -55,7 +66,7 @@ Any card can open a popup with the full details of all warnings (the `full` layo
 
 1. HACS → ⋮ → **Custom repositories**.
 2. Repository: `https://github.com/zapny-ha/zapny-weather-warnings-card`, type **Dashboard**.
-3. Find **Weather Warnings Card**, download it and reload the browser.
+3. Find **Zapny Weather Warnings Card**, download it and reload the browser.
 
 ### Manual
 
@@ -65,7 +76,7 @@ Any card can open a popup with the full details of all warnings (the `full` layo
 
 ## Usage
 
-Edit a dashboard → **Add card** → **Weather Warnings Card**, then pick the location. Or in YAML:
+Edit a dashboard → **Add card** → **Zapny Weather Warnings Card**, then pick the location. Or in YAML:
 
 ```yaml
 type: custom:weather-warnings-card
@@ -85,7 +96,7 @@ compact: true
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `device` | string | — | Device ID of a Weather Warnings location. |
+| `device` | string | — | Device ID of a Zapny Weather Warnings location. |
 | `entity` | string | — | Any entity of the location (used when `device` is not set; also the entity for `more-info`). |
 | `layout` | string | `standard` | `tile`, `standard` or `full`. |
 | `tile_layout` | string | `horizontal` | Shape of the tile: `horizontal`, `vertical` or `square`. |
@@ -128,8 +139,19 @@ The level colors can be changed with a theme or [card-mod](https://github.com/th
 
 | Variable | Default |
 |---|---|
-| `--ww-level-0` | `#43a047` (no warning) |
+| `--ww-level-0` | Zapny teal `#14B8A6` (no warning: stripe and icon only, the rest stays neutral) |
 | `--ww-level-1` | `#fdd835` (yellow) |
 | `--ww-level-2` | `#fb8c00` (orange) |
 | `--ww-level-3` | `#e53935` (red) |
 | `--ww-level-4` | `#8e24aa` (purple) |
+
+## Support
+
+- Bugs and ideas: [Issues](https://github.com/zapny-ha/zapny-weather-warnings-card/issues)
+- Please include your Home Assistant version, the card version and the browser console output (the card prints its version there).
+- Docs and news: [zapny.eu](https://zapny.eu)
+
+The card shows warnings provided by the integration; it does not replace the official warnings of your national meteorological service.
+
+---
+<sub>Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa. / Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa.</sub>
