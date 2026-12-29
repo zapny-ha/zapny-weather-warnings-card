@@ -1,6 +1,6 @@
 # Weather Warnings Card
 
-A Lovelace card for the [Weather Warnings](https://github.com/stanogustafik/WeatherWarnings-HA-custom-integration) Home Assistant integration. It shows the official weather warnings of one location on one card: what is in force now, what comes next, and an overview of today, tomorrow and the day after.
+A Lovelace card for the [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) Home Assistant integration. It shows the official weather warnings of one location on one card: what is in force now, what comes next, and an overview of today, tomorrow and the day after.
 
 🇸🇰 [Slovenská verzia](docs/README.sk.md)
 
@@ -47,19 +47,19 @@ Any card can open a popup with the full details of all warnings (the `full` layo
 ## Requirements
 
 - Home Assistant 2024.8 or newer.
-- The [Weather Warnings](https://github.com/stanogustafik/WeatherWarnings-HA-custom-integration) integration with at least one location.
+- The [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) integration with at least one location.
 
 ## Installation
 
 ### HACS (recommended)
 
 1. HACS → ⋮ → **Custom repositories**.
-2. Repository: `https://github.com/stanogustafik/WeatherWarnings-lovelace-card`, type **Dashboard**.
+2. Repository: `https://github.com/zapny-ha/zapny-weather-warnings-card`, type **Dashboard**.
 3. Find **Weather Warnings Card**, download it and reload the browser.
 
 ### Manual
 
-1. Download `weatherwarnings-card.js` from the [latest release](https://github.com/stanogustafik/WeatherWarnings-lovelace-card/releases) and copy it to `config/www/`.
+1. Download `weatherwarnings-card.js` from the [latest release](https://github.com/zapny-ha/zapny-weather-warnings-card/releases) and copy it to `config/www/`.
 2. Settings → Dashboards → ⋮ → **Resources** → add `/local/weatherwarnings-card.js` as a **JavaScript module**.
 3. Reload the browser.
 

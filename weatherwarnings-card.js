@@ -1,6 +1,6 @@
 /*
  * Weather Warnings Card – Lovelace card for the Weather Warnings integration
- * https://github.com/stanogustafik/WeatherWarnings-lovelace-card
+ * https://github.com/zapny-ha/zapny-weather-warnings-card
  *
  * The card reads the entities of one Weather Warnings location (one device).
  * Three layouts:
@@ -10,7 +10,7 @@
  * Tap, hold and double tap run standard Home Assistant actions.
  */
 
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 const DOMAIN = "weather_warnings";
 
 const LEVEL_COLORS = {
@@ -1004,7 +1004,7 @@ if (!window.customCards.some((card) => card.type === "weather-warnings-card")) {
     name: "Weather Warnings Card",
     description: "Official weather warnings for a location (Weather Warnings integration).",
     preview: true,
-    documentationURL: "https://github.com/stanogustafik/WeatherWarnings-lovelace-card",
+    documentationURL: "https://github.com/zapny-ha/zapny-weather-warnings-card",
   });
 }
 

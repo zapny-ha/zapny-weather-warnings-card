@@ -1,6 +1,6 @@
 # Weather Warnings Card
 
-Karta pre Lovelace k integrácii [Weather Warnings](https://github.com/stanogustafik/WeatherWarnings-HA-custom-integration) pre Home Assistant. Na jednej karte ukáže oficiálne výstrahy pre jedno miesto: čo platí teraz, čo príde ďalej a prehľad na dnes, zajtra a pozajtra.
+Karta pre Lovelace k integrácii [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) pre Home Assistant. Na jednej karte ukáže oficiálne výstrahy pre jedno miesto: čo platí teraz, čo príde ďalej a prehľad na dnes, zajtra a pozajtra.
 
 🇬🇧 [English version](../README.md)
 
@@ -41,19 +41,19 @@ Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozlo�
 ## Požiadavky
 
 - Home Assistant 2024.8 alebo novší.
-- Integrácia [Weather Warnings](https://github.com/stanogustafik/WeatherWarnings-HA-custom-integration) s aspoň jedným miestom.
+- Integrácia [Weather Warnings](https://github.com/zapny-ha/zapny-weather-warnings) s aspoň jedným miestom.
 
 ## Inštalácia
 
 ### HACS (odporúčané)
 
 1. HACS → ⋮ → **Custom repositories**.
-2. Repozitár: `https://github.com/stanogustafik/WeatherWarnings-lovelace-card`, typ **Dashboard**.
+2. Repozitár: `https://github.com/zapny-ha/zapny-weather-warnings-card`, typ **Dashboard**.
 3. Vyhľadajte **Weather Warnings Card**, stiahnite ju a obnovte prehliadač.
 
 ### Ručne
 
-1. Stiahnite `weatherwarnings-card.js` z [posledného releasu](https://github.com/stanogustafik/WeatherWarnings-lovelace-card/releases) a skopírujte ho do `config/www/`.
+1. Stiahnite `weatherwarnings-card.js` z [posledného releasu](https://github.com/zapny-ha/zapny-weather-warnings-card/releases) a skopírujte ho do `config/www/`.
 2. Nastavenia → Dashboardy → ⋮ → **Zdroje** → pridajte `/local/weatherwarnings-card.js` ako **JavaScript modul**.
 3. Obnovte prehliadač.
 
