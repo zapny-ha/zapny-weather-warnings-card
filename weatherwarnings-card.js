@@ -10,10 +10,12 @@
  * Tap, hold and double tap run standard Home Assistant actions.
  */
 
-const VERSION = "0.6.1";
+const VERSION = "0.7.0";
 const DOMAIN = "weather_warnings";
 
 const LEVEL_COLORS = {
+  // warning level colours follow the meteorological services and carry meaning: do not restyle.
+  // Level 0 (no warning) is shown calmly with --zapny-calm, which still honours --ww-level-0.
   0: "var(--ww-level-0, #43a047)",
   1: "var(--ww-level-1, #fdd835)",
   2: "var(--ww-level-2, #fb8c00)",
@@ -21,6 +23,7 @@ const LEVEL_COLORS = {
   4: "var(--ww-level-4, #8e24aa)",
 };
 // text color readable on the level color
+// text on a level colour: dark on yellow and orange, white on green, red and purple (contrast)
 const LEVEL_TEXT = { 0: "#fff", 1: "#212121", 2: "#212121", 3: "#fff", 4: "#fff" };
 
 const TEXTS = {
@@ -633,15 +636,15 @@ class WeatherWarningsCard extends HTMLElement {
     let html = squares.slice(0, max).map(({ w, when, outline }) => {
       const tip = `${w.phenomenon} – ${this._t("level", { n: w.level })}, ${when}`;
       const style = outline
-        ? `border-color:${LEVEL_COLORS[w.level]};color:${LEVEL_COLORS[w.level]}`
+        ? `border-color:${LEVEL_COLORS[w.level]};color:var(--zapny-text)`
         : `${this._levelStyle(w.level)};border-color:${LEVEL_COLORS[w.level]}`;
-      return `<div class="square${outline ? " outline" : ""}" style="${style}" title="${escapeHtml(tip)}">
+      return `<div class="square${outline ? " outline" : ""}" style="${style}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">
         <ha-icon icon="${phenomenonIcon(w)}"></ha-icon></div>`;
     }).join("");
     if (squares.length > max) html += `<div class="more">+${squares.length - max}</div>`;
     if (!squares.length) {
-      html = `<div class="square" style="${this._levelStyle(0)};border-color:${LEVEL_COLORS[0]}"
-        title="${escapeHtml(this._t("none_now"))}"><ha-icon icon="mdi:check"></ha-icon></div>`;
+      html = `<div class="square calm-square" title="${escapeHtml(this._t("none_now"))}"
+        aria-label="${escapeHtml(this._t("none_now"))}"><ha-icon icon="mdi:check"></ha-icon></div>`;
     }
     const count = Math.min(Math.max(squares.length, 1), max);
     const squaresHtml = `<div class="squares n${count}">${html}</div>`;
@@ -656,17 +659,20 @@ class WeatherWarningsCard extends HTMLElement {
     const region = area?.attributes.region;
     const subtitle = [name, region !== name ? region : ""].filter(Boolean).join(" · ");
     return `
-      <div class="header" style="--level-color:${LEVEL_COLORS[level] || LEVEL_COLORS[0]}">
+      <div class="header" style="--level-color:${level > 0 ? LEVEL_COLORS[level] : "var(--zapny-calm)"}">
         <div class="titles">
           ${title ? `<div class="title">${escapeHtml(title)}</div>` : ""}
           ${subtitle ? `<div class="subtitle">${escapeHtml(subtitle)}</div>` : ""}
         </div>
-        ${current && !isNaN(level) ? `<div class="level-badge" style="${this._levelStyle(level)}">${level}</div>` : ""}
+        ${current && !isNaN(level) ? `<div class="level-badge" style="${this._levelStyle(level)}"
+             title="${escapeHtml(this._t("level", { n: level }))}">${level}</div>` : ""}
       </div>`;
   }
 
   _levelStyle(level) {
-    return `background:${LEVEL_COLORS[level] || LEVEL_COLORS[0]};color:${LEVEL_TEXT[level] || "#fff"}`;
+    // level 0 means no warning: a calm, neutral surface instead of a coloured plane
+    if (!(Number(level) > 0)) return "background:var(--zapny-surface);color:var(--zapny-text)";
+    return `background:${LEVEL_COLORS[level]};color:${LEVEL_TEXT[level]}`;
   }
 
   _warning(warning, when, expanded = false) {
@@ -696,7 +702,7 @@ class WeatherWarningsCard extends HTMLElement {
     ].join("");
     if (expanded) return `<div class="warning">${summary}<div class="details">${details}</div></div>`;
     const open = this._open.has(key) ? " open" : "";
-    return `<details class="warning" data-key="${escapeHtml(key)}"${open}><summary>${summary}</summary><div class="details">${details}</div></details>`;
+    return `<details class="warning" data-key="${escapeHtml(key)}"${open}><summary aria-expanded="${open ? "true" : "false"}">${summary}</summary><div class="details">${details}</div></details>`;
   }
 
   _days(days) {
@@ -711,7 +717,8 @@ class WeatherWarningsCard extends HTMLElement {
       const items = warnings.length
         ? warnings.map((w) => `
             <div class="day-item">
-              <span class="dot" style="background:${LEVEL_COLORS[w.level]}"></span>
+              <span class="dot" style="background:${LEVEL_COLORS[w.level]}"
+                    title="${escapeHtml(this._t("level", { n: w.level }))}"></span>
               <ha-icon icon="${phenomenonIcon(w)}"></ha-icon>
               <span class="day-name">${escapeHtml(w.phenomenon)}</span>
               <span class="day-span">${escapeHtml(this._daySpan(w, dayIso))}</span>
@@ -719,7 +726,7 @@ class WeatherWarningsCard extends HTMLElement {
         : `<div class="day-none">${escapeHtml(this._t("none"))}</div>`;
       return `
         <div class="day">
-          <div class="day-head" style="${this._levelStyle(level)}">
+          <div class="day-head" data-level="${level}" style="${this._levelStyle(level)}">
             <span>${escapeHtml(label)}</span><span class="day-level">${level}</span>
           </div>
           <div class="day-body">${items}</div>
@@ -738,6 +745,7 @@ class WeatherWarningsCard extends HTMLElement {
     }
     this.shadowRoot.querySelectorAll("details.warning").forEach((el) => {
       el.addEventListener("toggle", () => {
+        el.querySelector("summary")?.setAttribute("aria-expanded", String(el.open));
         if (el.open) this._open.add(el.dataset.key);
         else this._open.delete(el.dataset.key);
       });
@@ -745,10 +753,24 @@ class WeatherWarningsCard extends HTMLElement {
   }
 }
 
+// Zapny design tokens; the accent can be changed by a theme (zapny-theme-accent)
+const ZAPNY_TOKENS = `
+    --zapny-accent: var(--zapny-theme-accent, #FFB400);
+    --zapny-on-accent: #0F1B2D;
+    --zapny-ok: #14B8A6;
+    --zapny-radius: var(--ha-card-border-radius, 12px);
+    --zapny-radius-s: 8px;
+    --zapny-gap: 12px;
+    --zapny-surface: var(--secondary-background-color);
+    --zapny-border: var(--divider-color);
+    --zapny-text: var(--primary-text-color);
+    --zapny-text-2: var(--secondary-text-color);`;
+
 const STYLE = `
-  :host { display: block; }
+  :host { display: block; ${ZAPNY_TOKENS}
+    --zapny-calm: var(--ww-level-0, var(--zapny-ok)); }
   ha-card { overflow: hidden; }
-  .message { padding: 16px; color: var(--secondary-text-color); }
+  .message { padding: 16px; color: var(--zapny-text-2); }
   .header {
     display: flex; align-items: center; gap: 12px; padding: 12px 16px;
     border-left: 6px solid var(--level-color);
@@ -759,6 +781,7 @@ const STYLE = `
   .level-badge {
     width: 36px; height: 36px; border-radius: 50%; display: flex;
     align-items: center; justify-content: center; font-weight: 700; font-size: 1.1em; flex: none;
+    font-variant-numeric: tabular-nums;
   }
   .content { padding: 0 16px 16px; }
   .header + .content { padding-top: 0; }
@@ -769,15 +792,16 @@ const STYLE = `
   }
   .section-title:first-child { margin-top: 4px; }
   .calm { display: flex; align-items: center; gap: 8px; color: var(--secondary-text-color); }
-  .calm ha-icon { color: ${LEVEL_COLORS[0]}; }
+  .calm ha-icon { color: var(--zapny-calm); flex: none; }
   .warnings { display: flex; flex-direction: column; gap: 6px; }
-  .warning {
-    border-radius: var(--ha-card-border-radius, 12px);
-    background: var(--secondary-background-color, rgba(127,127,127,0.08));
-  }
+  .warning { border-radius: var(--zapny-radius-s); background: var(--zapny-surface); }
   details.warning > summary { list-style: none; cursor: pointer; }
   details.warning > summary::-webkit-details-marker { display: none; }
-  .warning-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+  .warning-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 44px; box-sizing: border-box; }
+  details.warning > summary { border-radius: var(--zapny-radius-s); }
+  details.warning > summary:focus-visible, ha-card.clickable:focus-visible {
+    outline: 2px solid var(--zapny-accent); outline-offset: 2px;
+  }
   .icon {
     width: 36px; height: 36px; border-radius: 50%; flex: none;
     display: flex; align-items: center; justify-content: center;
@@ -785,31 +809,35 @@ const STYLE = `
   .icon ha-icon { --mdc-icon-size: 22px; }
   .warning-text { flex: 1; min-width: 0; }
   .phenomenon { font-weight: 500; }
-  .meta { color: var(--secondary-text-color); font-size: 0.85em; }
+  .meta { color: var(--zapny-text-2); font-size: 0.85em; font-variant-numeric: tabular-nums; }
   .level {
     min-width: 22px; height: 22px; border-radius: 11px; padding: 0 6px; box-sizing: border-box;
     display: flex; align-items: center; justify-content: center; font-size: 0.8em; font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
-  .chevron { color: var(--secondary-text-color); transition: transform 0.2s; }
+  .chevron { color: var(--zapny-text-2); transition: transform 0.2s ease-out; }
   details[open] .chevron { transform: rotate(180deg); }
   .details { padding: 0 12px 10px 56px; font-size: 0.9em; line-height: 1.45; }
+  details[open] > .details { animation: zapny-open 0.18s ease-out; }
+  @keyframes zapny-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .chevron { transition: none; }
+    details[open] > .details { animation: none; }
+  }
   .details p { margin: 6px 0; }
   .details ul { margin: 6px 0; padding-left: 18px; }
   .instruction-title { font-weight: 500; margin-top: 8px; }
   .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-  .day {
-    border-radius: var(--ha-card-border-radius, 12px); overflow: hidden;
-    background: var(--secondary-background-color, rgba(127,127,127,0.08));
-  }
-  .day-head { display: flex; justify-content: space-between; gap: 4px; padding: 4px 10px; font-weight: 500; font-size: 0.9em; white-space: nowrap; }
+  .day { border-radius: var(--zapny-radius-s); overflow: hidden; background: var(--zapny-surface); }
+  .day-head { display: flex; justify-content: space-between; gap: 4px; padding: 4px 10px; font-weight: 500; font-size: 0.9em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .day-head[data-level="0"] { border-bottom: 1px solid var(--zapny-border); }
   .day-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 0.85em; }
   .day-item { display: grid; grid-template-columns: 8px 18px 1fr; align-items: center; column-gap: 6px; }
-  .day-item ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
-  .day-span { grid-column: 3; color: var(--secondary-text-color); font-size: 0.9em; }
+  .day-item ha-icon { --mdc-icon-size: 18px; color: var(--zapny-text-2); }
+  .day-span { grid-column: 3; color: var(--zapny-text-2); font-size: 0.9em; font-variant-numeric: tabular-nums; }
   .dot { width: 8px; height: 8px; border-radius: 50%; }
-  .day-none { color: var(--secondary-text-color); }
+  .day-none { color: var(--zapny-text-2); }
   ha-card.clickable { cursor: pointer; }
-  ha-card.clickable:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
   details.warning > summary, .details { cursor: auto; }
   details.warning > summary { cursor: pointer; }
   .full .details { padding-top: 0; }
@@ -822,8 +850,9 @@ const STYLE = `
     display: flex; align-items: center; justify-content: center;
   }
   .square ha-icon { --mdc-icon-size: 22px; }
+  .square.calm-square { background: var(--zapny-calm); color: var(--zapny-on-accent); border-color: var(--zapny-calm); }
   .square.outline { background: transparent; }
-  .more { color: var(--secondary-text-color); font-size: 0.85em; font-weight: 500; }
+  .more { color: var(--zapny-text-2); font-size: 0.85em; font-weight: 500; }
   .tile.vertical .tile-row, .tile.square .tile-row {
     flex-direction: column; justify-content: center; gap: 8px; padding: 12px; height: 100%; text-align: center;
   }
@@ -865,8 +894,8 @@ class WeatherWarningsCardEditor extends HTMLElement {
     const schema = [
       { name: "device", required: true, selector: { device: { integration: DOMAIN } } },
       { name: "layout", selector: { select: { mode: "dropdown", options } } },
-      { name: "title", selector: { text: {} } },
       { name: "language", selector: { select: { mode: "dropdown", options: languages } } },
+      { name: "title", selector: { text: {} } },
     ];
     if (layout === "tile") {
       const tileOptions = TILE_LAYOUTS.map((value) => ({ value, label: t(this._hass, `tile_${value}`) }));
@@ -964,6 +993,7 @@ class WeatherWarningsPopup extends HTMLElement {
 
 const POPUP_STYLE = `
   :host {
+    ${ZAPNY_TOKENS}
     position: fixed; inset: 0; z-index: 1000;
     display: flex; align-items: center; justify-content: center;
   }
@@ -971,17 +1001,18 @@ const POPUP_STYLE = `
   .dialog {
     position: relative; display: flex; flex-direction: column;
     width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px);
-    background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121);
+    background: var(--ha-card-background, var(--card-background-color)); color: var(--primary-text-color);
     border-radius: var(--ha-dialog-border-radius, 24px); overflow: hidden;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
   .bar { display: flex; align-items: center; gap: 8px; padding: 12px 8px 0 16px; }
   .name { flex: 1; min-width: 0; font-size: 1.3em; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .close {
-    width: 40px; height: 40px; border: 0; border-radius: 50%; flex: none; cursor: pointer;
+    width: 44px; height: 44px; border: 0; border-radius: 50%; flex: none; cursor: pointer;
     background: none; color: inherit; display: flex; align-items: center; justify-content: center;
   }
-  .close:hover, .close:focus-visible { background: rgba(127, 127, 127, 0.15); outline: none; }
+  .close:hover { background: var(--zapny-surface); }
+  .close:focus-visible { outline: 2px solid var(--zapny-accent); outline-offset: 2px; }
   .body {
     overflow: auto; padding-bottom: 8px;
     --ha-card-box-shadow: none; --ha-card-border-width: 0; --ha-card-background: transparent;
@@ -1001,15 +1032,15 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((card) => card.type === "weather-warnings-card")) {
   window.customCards.push({
     type: "weather-warnings-card",
-    name: "Weather Warnings Card",
-    description: "Official weather warnings for a location (Weather Warnings integration).",
+    name: "Zapny Weather Warnings Card",
+    description: "Weather warnings for one location, from the Zapny Weather Warnings integration.",
     preview: true,
     documentationURL: "https://github.com/zapny-ha/zapny-weather-warnings-card",
   });
 }
 
 console.info(
-  `%c WEATHER-WARNINGS-CARD %c ${VERSION} `,
-  "color:#fff;background:#e53935;font-weight:700",
-  "color:#e53935;background:#fff;font-weight:700",
+  `%c ZAPNY WEATHER WARNINGS CARD %c ${VERSION} `,
+  "color:#0F1B2D;background:#FFB400;font-weight:700",
+  "color:#FFB400;background:#0F1B2D;font-weight:700",
 );
