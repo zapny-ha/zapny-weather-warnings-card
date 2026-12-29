@@ -70,23 +70,30 @@ Any card can open a popup with the full details of all warnings (the `full` layo
 
 ### Manual
 
-1. Download `weatherwarnings-card.js` from the [latest release](https://github.com/zapny-ha/zapny-weather-warnings-card/releases) and copy it to `config/www/`.
-2. Settings → Dashboards → ⋮ → **Resources** → add `/local/weatherwarnings-card.js` as a **JavaScript module**.
+1. Download `zapny-weather-warnings-card.js` from the [latest release](https://github.com/zapny-ha/zapny-weather-warnings-card/releases) and copy it to `config/www/`.
+2. Settings → Dashboards → ⋮ → **Resources** → add `/local/zapny-weather-warnings-card.js` as a **JavaScript module**.
 3. Reload the browser.
+
+## Upgrading from 0.7 or older
+
+Version 0.8 renames the card to match the integration (Zapny Weather Warnings 0.10, domain `zapny_weather_warnings`):
+
+- In every dashboard change `type: custom:weather-warnings-card` to `type: custom:zapny-weather-warnings-card` and pick the location again (the locations of the new integration are new devices).
+- HACS installs the new file `zapny-weather-warnings-card.js`. If you added the resource by hand, change `/local/weatherwarnings-card.js` (or the old HACS path) to the new file name under Settings → Dashboards → ⋮ → **Resources**.
 
 ## Usage
 
 Edit a dashboard → **Add card** → **Zapny Weather Warnings Card**, then pick the location. Or in YAML:
 
 ```yaml
-type: custom:weather-warnings-card
+type: custom:zapny-weather-warnings-card
 device: 0123456789abcdef0123456789abcdef
 ```
 
 Instead of `device` you can give any entity of the location; the card finds the rest:
 
 ```yaml
-type: custom:weather-warnings-card
+type: custom:zapny-weather-warnings-card
 entity: sensor.banska_bystrica_current_level
 title: Home
 compact: true
@@ -119,7 +126,7 @@ compact: true
 The standard Home Assistant [actions](https://www.home-assistant.io/dashboards/actions/) are supported: `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` and `none` – plus `popup`, which opens the details popup. Without an `entity`, `more-info` opens the current level sensor. Tapping a warning in the `standard` layout only expands its text, and tapping inside a warning text does nothing, so the text can be selected.
 
 ```yaml
-type: custom:weather-warnings-card
+type: custom:zapny-weather-warnings-card
 device: 0123456789abcdef0123456789abcdef
 layout: tile
 tile_layout: square

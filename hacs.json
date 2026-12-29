@@ -1,6 +1,6 @@
 {
   "name": "Zapny Weather Warnings Card",
-  "filename": "weatherwarnings-card.js",
+  "filename": "zapny-weather-warnings-card.js",
   "render_readme": true,
   "homeassistant": "2024.8.0"
 }

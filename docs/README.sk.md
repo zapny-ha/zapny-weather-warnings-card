@@ -64,23 +64,30 @@ Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozlo�
 
 ### Ručne
 
-1. Stiahnite `weatherwarnings-card.js` z [posledného releasu](https://github.com/zapny-ha/zapny-weather-warnings-card/releases) a skopírujte ho do `config/www/`.
-2. Nastavenia → Dashboardy → ⋮ → **Zdroje** → pridajte `/local/weatherwarnings-card.js` ako **JavaScript modul**.
+1. Stiahnite `zapny-weather-warnings-card.js` z [posledného releasu](https://github.com/zapny-ha/zapny-weather-warnings-card/releases) a skopírujte ho do `config/www/`.
+2. Nastavenia → Dashboardy → ⋮ → **Zdroje** → pridajte `/local/zapny-weather-warnings-card.js` ako **JavaScript modul**.
 3. Obnovte prehliadač.
+
+## Prechod z verzie 0.7 a starších
+
+Verzia 0.8 premenúva kartu podľa integrácie (Zapny Weather Warnings 0.10, domain `zapny_weather_warnings`):
+
+- V každom dashboarde zmeňte `type: custom:weather-warnings-card` na `type: custom:zapny-weather-warnings-card` a znova vyberte miesto (lokality novej integrácie sú nové zariadenia).
+- HACS nainštaluje nový súbor `zapny-weather-warnings-card.js`. Ak ste zdroj pridali ručne, zmeňte `/local/weatherwarnings-card.js` (alebo starú cestu z HACS) na nový názov v Nastavenia → Dashboardy → ⋮ → **Zdroje**.
 
 ## Použitie
 
 Upraviť dashboard → **Pridať kartu** → **Zapny Weather Warnings Card** a vyberte miesto. Alebo v YAML:
 
 ```yaml
-type: custom:weather-warnings-card
+type: custom:zapny-weather-warnings-card
 device: 0123456789abcdef0123456789abcdef
 ```
 
 Namiesto `device` môžete zadať ľubovoľnú entitu daného miesta:
 
 ```yaml
-type: custom:weather-warnings-card
+type: custom:zapny-weather-warnings-card
 entity: sensor.banska_bystrica_current_level
 title: Doma
 compact: true
@@ -111,7 +118,7 @@ compact: true
 Podporované sú štandardné [akcie Home Assistanta](https://www.home-assistant.io/dashboards/actions/): `more-info`, `navigate`, `url`, `perform-action`, `toggle`, `assist` a `none` – a navyše `popup`, ktorá otvorí okno s detailmi. Bez `entity` otvorí `more-info` senzor aktuálneho stupňa. Ťuknutie na výstrahu v rozložení `standard` iba rozbalí jej text a ťuknutie do textu výstrahy nerobí nič (text sa dá označiť).
 
 ```yaml
-type: custom:weather-warnings-card
+type: custom:zapny-weather-warnings-card
 device: 0123456789abcdef0123456789abcdef
 layout: tile
 tile_layout: square

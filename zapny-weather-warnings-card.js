@@ -10,8 +10,8 @@
  * Tap, hold and double tap run standard Home Assistant actions.
  */
 
-const VERSION = "0.7.0";
-const DOMAIN = "weather_warnings";
+const VERSION = "0.8.0";
+const DOMAIN = "zapny_weather_warnings";
 
 const LEVEL_COLORS = {
   // warning level colours follow the meteorological services and carry meaning: do not restyle.
@@ -291,7 +291,7 @@ function byPhenomenon(warnings) {
 
 class WeatherWarningsCard extends HTMLElement {
   static getConfigElement() {
-    return document.createElement("weather-warnings-card-editor");
+    return document.createElement("zapny-weather-warnings-card-editor");
   }
 
   static getStubConfig(hass) {
@@ -411,7 +411,7 @@ class WeatherWarningsCard extends HTMLElement {
     const config = this._config;
     const device = config.device || deviceForEntity(this._hass, config.entity);
     if (!device) return;
-    const popup = document.createElement("weather-warnings-popup");
+    const popup = document.createElement("zapny-weather-warnings-popup");
     popup.onclose = () => { this._popup = undefined; };
     this._popup = popup;
     popup.open({
@@ -968,7 +968,7 @@ class WeatherWarningsPopup extends HTMLElement {
         </div>
         <div class="body"></div>
       </div>`;
-    this._card = document.createElement("weather-warnings-card");
+    this._card = document.createElement("zapny-weather-warnings-card");
     this._card.setConfig(config);
     this._card.hass = hass;
     this.shadowRoot.querySelector(".body").appendChild(this._card);
@@ -1022,16 +1022,16 @@ const POPUP_STYLE = `
   }
 `;
 
-if (!customElements.get("weather-warnings-card")) {
-  customElements.define("weather-warnings-card", WeatherWarningsCard);
-  customElements.define("weather-warnings-card-editor", WeatherWarningsCardEditor);
-  customElements.define("weather-warnings-popup", WeatherWarningsPopup);
+if (!customElements.get("zapny-weather-warnings-card")) {
+  customElements.define("zapny-weather-warnings-card", WeatherWarningsCard);
+  customElements.define("zapny-weather-warnings-card-editor", WeatherWarningsCardEditor);
+  customElements.define("zapny-weather-warnings-popup", WeatherWarningsPopup);
 }
 
 window.customCards = window.customCards || [];
-if (!window.customCards.some((card) => card.type === "weather-warnings-card")) {
+if (!window.customCards.some((card) => card.type === "zapny-weather-warnings-card")) {
   window.customCards.push({
-    type: "weather-warnings-card",
+    type: "zapny-weather-warnings-card",
     name: "Zapny Weather Warnings Card",
     description: "Weather warnings for one location, from the Zapny Weather Warnings integration.",
     preview: true,
