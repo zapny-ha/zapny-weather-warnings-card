@@ -160,5 +160,9 @@ The level colors can be changed with a theme or [card-mod](https://github.com/th
 
 The card shows warnings provided by the integration; it does not replace the official warnings of your national meteorological service.
 
+## License
+
+[MIT](LICENSE)
+
 ---
 <sub>Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa. / Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa.</sub>

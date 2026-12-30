@@ -144,5 +144,9 @@ Farby stupňov zmeníte v téme alebo cez card-mod premennými `--ww-level-0` a�
 
 Karta zobrazuje výstrahy z integrácie; nenahrádza oficiálne výstrahy národnej meteorologickej služby.
 
+## Licencia
+
+[MIT](../LICENSE)
+
 ---
 <sub>Zapny is an independent project and is not affiliated with Home Assistant or Nabu Casa. / Zapny je nezávislý projekt, nie je spojený s Home Assistant ani Nabu Casa.</sub>
