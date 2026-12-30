@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-weather-warnings-card" alt="Release">
 </p>
 
@@ -56,11 +56,12 @@ Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozlo�
 
 ## Inštalácia
 
-### HACS (odporúčané)
+### Marketplace (odporúčané)
 
-1. HACS → ⋮ → **Custom repositories**.
-2. Repozitár: `https://github.com/zapny-ha/zapny-weather-warnings-card`, typ **Dashboard**.
-3. Vyhľadajte **Zapny Weather Warnings Card**, stiahnite ju a obnovte prehliadač.
+1. Otvorte **Nastavenia → Marketplace**, zvoľte **Pridať z odkazu** a vložte `https://github.com/zapny-ha/zapny-weather-warnings-card`.
+2. Nainštalujte **Zapny Weather Warnings Card** a obnovte prehliadač.
+
+V Home Assistante 2026.10 a staršom pridajte ten istý odkaz v HACS cez **Vlastné repozitáre**, typ **Dashboard**.
 
 ### Ručne
 
@@ -73,7 +74,7 @@ Každá karta vie otvoriť okno s úplnými detailmi všetkých výstrah (rozlo�
 Verzia 0.8 premenúva kartu podľa integrácie (Zapny Weather Warnings 0.10, domain `zapny_weather_warnings`):
 
 - V každom dashboarde zmeňte `type: custom:weather-warnings-card` na `type: custom:zapny-weather-warnings-card` a znova vyberte miesto (lokality novej integrácie sú nové zariadenia).
-- HACS nainštaluje nový súbor `zapny-weather-warnings-card.js`. Ak ste zdroj pridali ručne, zmeňte `/local/weatherwarnings-card.js` (alebo starú cestu z HACS) na nový názov v Nastavenia → Dashboardy → ⋮ → **Zdroje**.
+- Marketplace nainštaluje nový súbor `zapny-weather-warnings-card.js`. Ak ste zdroj pridali ručne, zmeňte `/local/weatherwarnings-card.js` (alebo starú cestu z HACS) na nový názov v Nastavenia → Dashboardy → ⋮ → **Zdroje**.
 
 ## Použitie
 
