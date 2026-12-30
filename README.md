@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-weather-warnings-card" alt="Release">
 </p>
 
@@ -62,11 +62,12 @@ Any card can open a popup with the full details of all warnings (the `full` layo
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-1. HACS → ⋮ → **Custom repositories**.
-2. Repository: `https://github.com/zapny-ha/zapny-weather-warnings-card`, type **Dashboard**.
-3. Find **Zapny Weather Warnings Card**, download it and reload the browser.
+1. Go to **Settings → Marketplace**, select **Add from link** and enter `https://github.com/zapny-ha/zapny-weather-warnings-card`.
+2. Install **Zapny Weather Warnings Card** and reload the browser.
+
+On Home Assistant 2026.10 or older, add the same link in HACS under **Custom repositories**, type **Dashboard**.
 
 ### Manual
 
@@ -79,7 +80,7 @@ Any card can open a popup with the full details of all warnings (the `full` layo
 Version 0.8 renames the card to match the integration (Zapny Weather Warnings 0.10, domain `zapny_weather_warnings`):
 
 - In every dashboard change `type: custom:weather-warnings-card` to `type: custom:zapny-weather-warnings-card` and pick the location again (the locations of the new integration are new devices).
-- HACS installs the new file `zapny-weather-warnings-card.js`. If you added the resource by hand, change `/local/weatherwarnings-card.js` (or the old HACS path) to the new file name under Settings → Dashboards → ⋮ → **Resources**.
+- The Marketplace installs the new file `zapny-weather-warnings-card.js`. If you added the resource by hand, change `/local/weatherwarnings-card.js` (or the old HACS path) to the new file name under Settings → Dashboards → ⋮ → **Resources**.
 
 ## Usage
 
